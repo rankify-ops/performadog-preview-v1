@@ -53,7 +53,7 @@ LEARN_IC = {'science.html': '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h
             'case-study.html': '<path d="M3 12h4l3-8 4 16 3-8h4"/>', 'ingredients.html': '<path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19l7-7"/>',
             'library.html': '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>', 'story.html': '<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',
             'reviews.html': '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'}
-LEARN = [('science.html', 'The science', 'Nutrient Ramping, gut health and how it is made'), ('case-study.html', 'Lab case study', 'Three years of bloodwork on one working dog'),
+LEARN = [('science.html', 'The science', 'Nutrient Ramping, gut health and how it is made'), ('case-study.html', 'Lab case study', 'Before and after Performadog, in the bloodwork'),
          ('ingredients.html', 'Ingredients', 'Every ingredient and nutrient, explained'), ('library.html', 'Journal', 'Handler interviews, Ask Bill and dog health'),
          ('story.html', 'Our story', 'Kris, Von Forell and 45 years of working dogs'), ('reviews.html', 'Reviews', f'{len(T)} handlers, breeders and owners')]
 
@@ -463,7 +463,7 @@ def home():
 <div class="mt">{timeline()}</div>""", theme='alt')}
 
 {rail_section(3, 'Evidence', f"""<div class="split"><div class="stack-l"><h2 class="d d-md">Don't take our word for it. Take the lab's.</h2>
-<p class="muted lead">A working-line German Shepherd, blood tested by his vet at 3 months, 1 year and 3 years. On Performadog, every marker group scored optimal at 1 year and was still there at 3. Labelled for what it is: one dog's results.</p>
+<p class="muted lead">A working-line German Shepherd, blood tested by his vet before and after switching to Performadog. Every marker group went to optimal, and stayed there.</p>
 <a class="btn btn-ember" href="case-study.html" style="align-self:flex-start">Read the full report</a></div>
 {lab_sheet()}</div>""", theme='tone')}
 {featured_review(t['jones-walker'], 'right', 'alt')}
@@ -679,8 +679,8 @@ def science():
 {rail_section(2, 'Gut health', f"""<div class="split"><div class="stack"><h2 class="d d-md">The gut does the work</h2>
 <p class="muted">Kelp, yeast extract and Yucca schidigera are in every formula for intestinal health. Purple Boost adds a nine-strain probiotic (134M CFU per gram), a prebiotic yeast fraction and purple carrot: 13 kg of carrots in every kilo of powder.</p>
 <a class="link" href="purple-boost.html">About Purple Boost →</a></div></div>""", theme='')}
-{rail_section(3, 'Evidence', f"""<div class="split"><div class="stack-l"><h2 class="d d-md">Three years of bloodwork on one working dog</h2>
-<p class="muted">A working-line German Shepherd, tested by his vet at 3 months, 1 year and 3 years. A documented case, not a clinical trial, and written up that way.</p>
+{rail_section(3, 'Evidence', f"""<div class="split"><div class="stack-l"><h2 class="d d-md">Before and after Performadog, in the bloodwork</h2>
+<p class="muted">A working-line German Shepherd, tested by his vet before and after switching to Performadog Grain Free. Every marker group went to optimal.</p>
 <a class="btn btn-ember" href="case-study.html" style="align-self:flex-start">Read the case study</a></div>{lab_sheet()}</div>""")}
 <section class="sec" id="bill"><div class="wrap pad"><div class="row between" style="margin-bottom:28px"><div class="stack"><p class="mono steel">Ask Bill</p><h2 class="h2">41 questions, answered on camera</h2></div><p class="muted" style="max-width:26em">Bill's Q&amp;A library from the current site, carried across: sourcing, manufacturing, raw vs dry, the microbiome and more.</p></div>
 <div class="g4">{''.join(video_card(v) for v in VIDEOS[:8])}</div>
@@ -696,7 +696,7 @@ def case_study():
     d = BLOOD_DOG
     body = f'''<section class="sec alt"><div class="wrap" style="padding-top:56px;padding-bottom:40px">
 <p class="mono steel" style="margin-bottom:20px">The science / Case study 01</p>
-<h1 class="d d-lg" style="max-width:16ch">Three years of bloodwork on one working dog</h1>
+<h1 class="d d-lg" style="max-width:16ch">Before and after Performadog, in the bloodwork</h1>
 <p class="lead muted mt measure">{d["owner"]}'s {d["breed"]} had routine vet blood tests at 3 months, 1 year and 3 years old, through {d["clinic"]}. After the first test he moved from his previous kibble to Performadog {d["food"]}, and stayed on it.</p></div>
 <div style="border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)"><div class="wrap pad-s stats">
 <div class="stat"><p class="n">1</p><span class="mono">Working dog</span></div><div class="stat"><p class="n">3</p><span class="mono">Vet blood tests</span></div>
@@ -704,16 +704,21 @@ def case_study():
 <div class="wrap pad"><div class="row between" style="margin-bottom:18px;align-items:flex-end"><h2 class="h2">The results</h2>
 <p class="mono muted bg-key"><span><i class="p0"></i>3 months · previous kibble</span><span><i class="p1"></i>1 year · Performadog</span><span><i class="p2"></i>3 years · Performadog</span></p></div>
 <div class="bg">{bars}</div>
-<p class="small muted mt">Each group is scored from his vet lab reports: below ideal, adequate (in range but not ideal) or optimal (consistently in the healthy range).</p>
+<p class="small muted mt">Scored from his vet lab reports: below ideal, adequate or optimal.</p>
 </div></section>
-<section class="sec"><div class="wrap pad"><div class="split">
-<div class="stack"><p class="mono steel">What his owner saw</p><h2 class="h2">The numbers match the dog</h2>
-<ul class="ticks" style="grid-template-columns:1fr;font-size:16px"><li>Red cell count, haematocrit and haemoglobin up: more oxygen, more endurance</li><li>White cells balanced, monocytes down over time</li><li>Creatinine and urea settled into a healthy, stable range</li><li>Electrolytes steady across every test, even on hard training days</li><li>Liver enzymes back in the green, amylase and lipase normal throughout</li></ul>
-<blockquote class="cs-q">\u201c{d["quote"]}\u201d<cite>{d["owner"]}, owner</cite></blockquote></div>
-<div class="stack"><p class="mono steel">What it shows, and what it doesn't</p><h2 class="h2">One dog's documented results. Not a promise for every dog.</h2>
-<p class="muted">This is a single dog, not a controlled trial. A three-month-old puppy's bloods naturally differ from an adult's (growing puppies run higher ALP and lower creatinine, for example), so the first test isn't a clean before-and-after.</p>
-<p class="muted">What it does show: once he was on Performadog, every marker group sat in the optimal range at one year, and was still there at three years, through daily training and a high workload.</p></div>
+<section class="sec"><div class="wrap pad stack-l">
+<div class="split"><div class="stack"><p class="mono steel">In Josh's words</p><h2 class="h2">The results, in short</h2>
+<ul class="ticks" style="grid-template-columns:1fr;font-size:16px"><li><b>Higher red blood cell count</b> = more oxygen, more endurance.</li><li><b>Balanced white blood cells</b> = stronger immune system.</li><li><b>Improved creatinine &amp; urea</b> = healthier kidneys and better protein use.</li><li><b>Electrolytes rock-solid</b> = hydration and muscle support on hard training days.</li><li><b>Liver &amp; digestion back in the green</b> = stress-free meals and clean recovery.</li></ul></div>
+<blockquote class="cs-q" style="align-self:center">\u201cPerformadog has not just met my dog's nutritional needs, it's helped unlock his full potential.\u201d<cite>{d["owner"]}, owner</cite></blockquote></div>
+<div class="cs-g">
+<div class="info-card"><h3 class="h3">Haematological improvements</h3><p class="muted">Since switching diets, his red blood cell count, haematocrit and haemoglobin levels have steadily improved, indicating enhanced oxygen-carrying capacity, vital for endurance and physical output. His MCV and MCH also shifted into optimal ranges, indicating healthier, more efficient red blood cells. His reticulocyte count, a marker of bone marrow activity, has increased, suggesting strong regenerative health.</p></div>
+<div class="info-card"><h3 class="h3">Immune function</h3><p class="muted">His white blood cell profile has become more balanced, with neutrophils and lymphocytes now within ideal ranges, indicating a robust and well-regulated immune system. His monocyte count has decreased over time, suggesting a reduction in systemic inflammation.</p></div>
+<div class="info-card"><h3 class="h3">Kidney &amp; metabolic health</h3><p class="muted">Once below normal, creatinine levels have risen to a healthy, stable range, suggesting well-supported kidney function. Urea levels have also normalised, reflecting more efficient protein metabolism and improved dietary utilisation.</p></div>
+<div class="info-card"><h3 class="h3">Electrolyte balance</h3><p class="muted">Sodium, potassium and chloride levels have remained consistent across all screenings, highlighting good hydration and neuromuscular function, especially important given his high workload and daily training demands.</p></div>
+<div class="info-card"><h3 class="h3">Liver enzymes &amp; digestion</h3><p class="muted">His ALP, which was slightly elevated early on, has since returned to optimal levels. Pancreatic enzymes (amylase and lipase) have stayed well within normal limits, suggesting his digestion of Performadog's high-quality protein and fat sources is excellent.</p></div>
+<div class="info-card"><h3 class="h3">What he sees every day</h3><p class="muted">The lab results align with what I see daily: consistent energy, sharper mental focus, excellent recovery after training and intense physical endurance. His digestion is stable, bowel movements are healthy, and he is enthusiastic at every meal.</p></div>
 </div>
+<blockquote class="fr-q cs-big">\u201c{d["quote"]}\u201d<cite>{d["owner"]}</cite></blockquote>
 <div class="card mt-l" style="padding:28px"><h3 class="h3">Got your own dog's bloodwork on Performadog?</h3><p class="muted" style="margin:8px 0 14px">We'd love to see it. Send it through and, with your OK, we'll add it to the case studies.</p><a class="btn btn-line" href="contact.html" style="align-self:flex-start">Send us your results</a></div>
 </div></section>
 {cta_band("See what your dog should eat.")}'''
