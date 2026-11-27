@@ -31,6 +31,14 @@ def tbc(text):
     return f'<span class="tbc" title="Needs Kris">{text}</span>'
 
 
+SUB_PCT = 5  # Kris: 5% off subscription bags (not freight), free metro delivery
+BUNDLE_PCT = 10  # Kris: 10% off when bundled with a Purple Boost 1 kg tub
+
+
+def sub_price(v):
+    return round(v * (100 - SUB_PCT) / 100, 2)
+
+
 def money(v):
     return f'${v:,.2f}'.replace('.00', '') if v == int(v) else f'${v:,.2f}'
 
@@ -45,7 +53,7 @@ LEARN_IC = {'science.html': '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h
             'case-study.html': '<path d="M3 12h4l3-8 4 16 3-8h4"/>', 'ingredients.html': '<path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19l7-7"/>',
             'library.html': '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>', 'story.html': '<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',
             'reviews.html': '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'}
-LEARN = [('science.html', 'The science', 'Nutrient Ramping, gut health and how it is made'), ('case-study.html', 'Lab case study', 'One dog, two blood panels, twelve months apart'),
+LEARN = [('science.html', 'The science', 'Nutrient Ramping, gut health and how it is made'), ('case-study.html', 'Lab case study', 'Three years of bloodwork on one working dog'),
          ('ingredients.html', 'Ingredients', 'Every ingredient and nutrient, explained'), ('library.html', 'Journal', 'Handler interviews, Ask Bill and dog health'),
          ('story.html', 'Our story', 'Kris, Von Forell and 45 years of working dogs'), ('reviews.html', 'Reviews', f'{len(T)} handlers, breeders and owners')]
 
@@ -134,7 +142,7 @@ def footer():
 <div class="cols">
 <div class="col full"><img src="assets/img/brand/logo-lockup.png" alt="Performadog" style="height:40px;width:auto;margin-bottom:10px">
 <p style="opacity:.85;max-width:30em">Performance nutrition built by a working-dog breeder. Formulated with animal nutritionist Bill Wiadrowski. Australian made and owned.</p>
-<p class="mono" style="opacity:.85">{PHONE} · PO Box 372, Whittlesea VIC 3757</p></div>
+<p class="mono" style="opacity:.85">{PHONE} · service@performadog.com.au · PO Box 372, Whittlesea VIC 3757</p></div>
 <div class="col"><p class="mono" style="opacity:.7">Shop</p><a href="turkey-grain-free.html">Turkey Grain Free</a><a href="ocean-fish.html">Ocean Fish</a><a href="puppy-lamb-and-fish.html">Puppy Lamb &amp; Fish</a><a href="purple-boost.html">Purple Boost</a><a href="shop.html#cats">iPurr for cats</a><a href="where-to-buy.html">Where to buy</a></div>
 <div class="col"><p class="mono" style="opacity:.7">Learn</p><a href="story.html">Our story</a><a href="science.html">The science</a><a href="case-study.html">Lab case study</a><a href="ingredients.html">Ingredients</a><a href="feeding-guide.html">Feeding guide</a><a href="reviews.html">Reviews</a></div>
 <div class="col"><p class="mono" style="opacity:.7">Help</p><a href="delivery.html">Delivery &amp; freight</a><a href="delivery.html#subscribe">Subscribe &amp; save</a><a href="delivery.html#guarantee">Guarantee</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></div>
@@ -285,7 +293,7 @@ NEEDS = [('turkey-grain-free.html', 'Working &amp; sport', 'Turkey Grain Free', 
 
 def usp_bar():
     items = [(I_TRUCK, 'Free metro delivery', f'on orders over ${FREE_SHIP}'), (I_REPEAT, 'Subscribe &amp; save', 'skip or cancel anytime'),
-             (I_SHIELD, 'Palatability guarantee', 'or your money back'), (I_STAR, 'Australian made', '97.2% Aussie ingredients')]
+             (I_SHIELD, 'Palatability guarantee', 'on your first bag'), (I_STAR, 'Australian made', '97.2% Aussie ingredients')]
     li = ''.join(f'<li class="{"on" if i == 0 else ""}">{ic}<span><b>{a}</b> {c}</span></li>' for i, (ic, a, c) in enumerate(items))
     return f'<div class="usp tone"><div class="wrap"><ul data-usp>{li}</ul></div></div>'
 
@@ -388,12 +396,17 @@ def pcard(p):
 {buy_box(p)}</div></article>'''
 
 
+def _score_cell(v, label):
+    lvl = 'lv-opt' if v >= 2 else ('lv-ok' if v >= 1 else 'lv-low')
+    word = {'lv-opt': 'Optimal', 'lv-ok': 'Adequate', 'lv-low': 'Below ideal'}[lvl]
+    return f'<td class="bs {lvl}"><span class="bs-bar"><i style="width:{min(v, 2) / 2 * 100:.0f}%"></i></span><span class="bs-w">{word}</span><span class="sr"> at {label}</span></td>'
+
+
 def lab_sheet():
-    rows = ''.join(f'<tr><td>{m} <span style="color:#565a54">({u})</span></td><td style="color:#565a54">TBC</td><td style="color:#565a54">TBC</td><td class="after">TBC</td></tr>' for m, u, _ in MARKERS)
-    return f'''<div class="sheet"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:2px solid #121412;padding-bottom:12px">
-<p class="mono">Haematology &amp; biochemistry</p><p class="mono" style="color:#565a54">{tbc("[Lab]")} · {tbc("[Date 1]")} → {tbc("[Date 2]")}</p></div>
-<div style="overflow-x:auto"><table><thead><tr><th>Marker</th><th>Ref. range</th><th>Before</th><th>After 12 mo</th></tr></thead><tbody>{rows}</tbody></table></div>
-<p style="margin-top:14px;font-size:12px;color:#565a54">Figures go in from the two lab reports. One dog's documented results. Individual results vary.</p></div>'''
+    rows = ''.join(f'<tr><th scope="row">{n}</th>{_score_cell(a, "3 months")}{_score_cell(b, "1 year")}{_score_cell(c, "3 years")}</tr>' for n, _, a, b, c in BLOOD)
+    return f'''<div class="sheet"><div class="sheet-h"><p class="mono">Vet blood results · German Shepherd</p><p class="mono" style="color:#565a54">{BLOOD_DOG["clinic"]}</p></div>
+<div style="overflow-x:auto"><table class="bsheet"><thead><tr><th>Marker group</th><th>3 months<small>previous kibble</small></th><th>1 year<small>Performadog</small></th><th>3 years<small>Performadog</small></th></tr></thead><tbody>{rows}</tbody></table></div>
+<p class="sheet-n">One dog's documented results, scored from his vet lab reports. Individual results vary.</p></div>'''
 
 
 # ---- pages --------------------------------------------------------------------
@@ -450,7 +463,7 @@ def home():
 <div class="mt">{timeline()}</div>""", theme='alt')}
 
 {rail_section(3, 'Evidence', f"""<div class="split"><div class="stack-l"><h2 class="d d-md">Don't take our word for it. Take the lab's.</h2>
-<p class="muted lead">One working dog. The same blood panel, twelve months apart, on nothing but Performadog. Every number published, and labelled for what it is: one dog's results.</p>
+<p class="muted lead">A working-line German Shepherd, blood tested by his vet at 3 months, 1 year and 3 years. On Performadog, every marker group scored optimal at 1 year and was still there at 3. Labelled for what it is: one dog's results.</p>
 <a class="btn btn-ember" href="case-study.html" style="align-self:flex-start">Read the full report</a></div>
 {lab_sheet()}</div>""", theme='tone')}
 {featured_review(t['jones-walker'], 'right', 'alt')}
@@ -544,7 +557,10 @@ def product(p):
     sub_block = ''
     if p['kind'] != 'supplement' or True:
         sub_block = f'''<div class="stack" style="gap:8px">
-<button class="opt" type="button" aria-pressed="true" data-mode="sub"><span class="top"><span>Subscribe &amp; save {tbc("[X]%")}</span></span><span class="small muted">Free metro delivery on every order · skip, pause or cancel online</span></button>
+<button class="opt" type="button" aria-pressed="true" data-mode="sub"><span class="top"><span>Subscribe &amp; save {SUB_PCT}%</span><span class="opt-price"><s data-sub-was>{money(default[2])}</s> <span data-sub-price>{money(sub_price(default[2]))}</span></span></span><span class="small muted">Save <b data-sub-save>{money(round(default[2] - sub_price(default[2]), 2))}</b> on every bag, plus free metro delivery on every order</span></button>
+<div class="sub-how" data-sub-how><p class="lbl">Deliver every</p><div class="chips">{''.join(f'<button class="chip" type="button" data-freq="{w}" aria-pressed="{"true" if w == 6 else "false"}">{w} weeks</button>' for w in (2, 4, 6, 8))}</div>
+<ul class="sub-pts"><li>Your next bag arrives before this one runs out. The feeding guide works out the timing for your dog.</li><li>Skip, pause, change food or cancel online anytime. No lock-in, no fees.</li><li>{SUB_PCT}% off every bag, every order, plus free metro delivery.</li></ul>
+<a class="link" href="delivery.html#subscribe">How subscriptions work →</a></div>
 <button class="opt" type="button" aria-pressed="false" data-mode="once"><span class="top"><span>One-time purchase</span><span data-once-price>{money(default[2])}</span></span></button></div>'''
     big_spec = ''
     if is_dog or p['kind'] == 'cat':
@@ -553,9 +569,9 @@ def product(p):
         big_spec = ''.join(f'<div class="hl"><p class="hl-n">{n}</p><p class="hl-t">{t}</p><p class="hl-s">{s_}</p></div>' for n, t, s_ in hl)
     body = f'''<section class="sec"><div class="wrap" style="padding-top:28px;padding-bottom:72px">
 <p class="mono muted" style="margin-bottom:20px"><a href="shop.html">Shop</a> / {E(p["job"])}</p>
-<div class="pdp" data-pdp>
+<div class="pdp" data-pdp data-sub-pct="{SUB_PCT}">
 <div class="pdp-left"><div class="pdp-media tone"><img src="assets/img/product/{p["img"]}" alt="{E(p["full"])} bag"></div>
-<ul class="pdp-trust pdp-trust-d"><li>{I_SHIELD}<span><b>Not eaten? Money back</b>Palatability guarantee</span></li><li>{I_TRUCK}<span><b>Free metro delivery</b>on orders over ${FREE_SHIP}</span></li><li>{I_STAR}<span><b>Australian made</b>and family owned</span></li></ul></div>
+<ul class="pdp-trust pdp-trust-d"><li>{I_SHIELD}<span><b>Not eaten? Money back</b>on your first bag</span></li><li>{I_TRUCK}<span><b>Free metro delivery</b>on orders over ${FREE_SHIP}</span></li><li>{I_STAR}<span><b>Australian made</b>and family owned</span></li></ul></div>
 <div class="stack-l">
 <div class="stack"><span class="tag tag-ember" style="align-self:flex-start">{E(p["job"])}</span>
 <h1 class="d d-lg" style="font-size:clamp(44px,6vw,80px)">{E(p["name"])}</h1>
@@ -566,7 +582,7 @@ def product(p):
 {sub_block}
 <div class="stack" style="gap:8px"><button class="btn btn-ember btn-block" type="button" data-atc data-id="{p["slug"]}" data-name="{E(p["name"])}" data-img="assets/img/product/{p["img"]}">{CART_SVG}<span data-atc-label>Add to cart · subscribe</span></button>{perday}
 <p class="small muted center">Secure checkout · free metro delivery over ${FREE_SHIP}</p></div>
-<ul class="pdp-trust pdp-trust-m"><li>{I_SHIELD}<span><b>Not eaten? Money back</b>Palatability guarantee</span></li><li>{I_TRUCK}<span><b>Free metro delivery</b>on orders over ${FREE_SHIP}</span></li><li>{I_STAR}<span><b>Australian made</b>and family owned</span></li></ul>
+<ul class="pdp-trust pdp-trust-m"><li>{I_SHIELD}<span><b>Not eaten? Money back</b>on your first bag</span></li><li>{I_TRUCK}<span><b>Free metro delivery</b>on orders over ${FREE_SHIP}</span></li><li>{I_STAR}<span><b>Australian made</b>and family owned</span></li></ul>
 <div class="ship-box" data-postcode><label class="lbl" for="pc">Delivery to your postcode</label>
 <div class="field"><input id="pc" inputmode="numeric" maxlength="4" placeholder="e.g. 3757"><button class="btn btn-ink" type="button" style="min-height:48px">Check</button></div>
 <p class="small" data-postcode-out>Metro: free over ${FREE_SHIP}. Regional: freight shown before you pay.</p></div>
@@ -588,14 +604,17 @@ def product(p):
 <div class="ingd-links"><a class="btn btn-ember" data-ingd-a href="#">Read more about it</a><a class="btn btn-line" href="ingredients.html">See every ingredient</a></div></div></dialog>
 {kern_snip(p) if p["kind"] != "cat" else ""}
 <section class="sec alt kris-band"><div class="wrap pad"><div class="kris-grid">
-<div class="kris-img"><img src="{IMG['kris']['src']}" alt="Kris Kotsopoulos with a Von Forell Dobermann" loading="lazy"></div>
+<div class="kris-img"><img src="{IMG['range']['src']}" alt="{IMG['range']['alt']}" loading="lazy"></div>
 <div class="stack-l"><div class="stack"><p class="mono steel">Who makes it</p><h2 class="d d-md">Built by a performance breeder and dog nutritionist.</h2>
-<p class="muted">Kris Kotsopoulos has bred and trained working dogs for over 45 years. When his sponsor's food changed and his dogs lost condition, he built his own with animal nutritionist Bill Wiadrowski. Every bag is fed in his Von Forell kennel first.</p></div>
-<ol class="kris-tl"><li><b>1980</b><span>First Dobermann</span></li><li><b>2000</b><span>Co-founds Detector Dogs Australia</span></li><li><b>2015</b><span>Performadog fed in the kennel</span></li></ol>
+<p class="muted">Every Performadog formula is developed with animal nutritionist Bill Wiadrowski and proven in the Von Forell working dog kennel before it goes in a bag. Since 2015 it has been fed by handlers, breeders, detection teams and family owners across Australia.</p></div>
+<ol class="kris-tl"><li><b>45+ yrs</b><span>breeding and training working dogs</span></li><li><b>2015</b><span>first Performadog formula in the kennel</span></li><li><b>97.2%</b><span>Australian ingredients, made here</span></li></ol>
 <a class="btn btn-line" href="story.html">Read Kris &amp; Performadog's full story</a></div>
 </div></div></section>
 <section class="sec" id="reviews" style="border-top:1px solid var(--hair)"><div class="wrap pad">{reviews}</div></section>
-{('' if p['slug'] == 'purple-boost' else plain_section(f"""<div class="row between info-card upsell" style="align-items:center;flex-direction:row"><div class="row" style="align-items:center;gap:20px"><img src="assets/img/product/purple_boost_3-cut.webp" alt="Purple Boost" style="height:120px;width:auto"><div class="stack" style="gap:6px"><p class="mono steel">Add to this bowl</p><h2 class="h2">Purple Boost</h2><p class="muted small">Purple carrot, 9-strain probiotic and prebiotic. From $43.</p></div></div><div class="row" style="gap:10px"><button class="btn btn-ember" type="button" data-quick-add data-id="purple-boost" data-name="Purple Boost" data-size="180 g" data-price="43" data-img="assets/img/product/purple_boost_3-cut.webp">{CART_SVG}Add · $43</button><a class="btn btn-line" href="purple-boost.html">View product</a></div></div>""", '', 'pad-s'))}
+{('' if p['slug'] == 'purple-boost' else (plain_section(f"""<div class="info-card bundle" data-bundle data-pb-price="190" data-pct="{BUNDLE_PCT}"><div class="bundle-imgs"><img src="assets/img/product/{p['img']}" alt="{E(p['full'])}"><span class="bundle-plus">+</span><img src="assets/img/product/purple_boost_3-cut.webp" alt="Purple Boost 1 kg tub"></div>
+<div class="stack" style="gap:8px"><p class="mono steel">Bundle &amp; save {BUNDLE_PCT}%</p><h2 class="h2">Add a Purple Boost 1 kg tub</h2><p class="muted">Bundle any bag of {E(p['name'])} with a 1 kg tub of Purple Boost and save {BUNDLE_PCT}% on both. Purple carrot, a 9-strain probiotic and a prebiotic for gut health and recovery.</p>
+<p class="bundle-price"><s data-bundle-was>{money(default[2] + 190)}</s> <b data-bundle-now>{money(round((default[2] + 190) * (100 - BUNDLE_PCT) / 100, 2))}</b> <span class="small muted">for the <span data-bundle-size>{default[0]}</span> bag + 1 kg tub</span></p></div>
+<div class="bundle-cta"><button class="btn btn-ember" type="button" data-bundle-add data-id="{p['slug']}" data-name="{E(p['full'])}" data-img="assets/img/product/{p['img']}">{CART_SVG}Add bundle</button><a class="btn btn-line" href="purple-boost.html">View Purple Boost</a></div></div>""", '', 'pad-s')) if p['kind'] in ('dog', 'puppy') else '')}
 {faq_block(product_faqs(p))}
 {cta_band()}'''
     return page(f'{p["slug"]}.html', f'{p["full"]} | Performadog', p['blurb'], body, 'shop.html')
@@ -604,7 +623,7 @@ def product(p):
 def product_faqs(p):
     base = [('How do I switch my dog over?', 'Over about 10 days. Start with 10% Performadog mixed into the old food and add roughly 10% more each day until it is the whole meal. Dogs with a sensitive gut can take a few days longer.'),
             ('Why do I feed less than my last food?', 'The food is dense, so most owners feed less by weight than their previous brand. Start from the bag table and adjust to your dog\'s body condition.'),
-            ('What if my dog won\'t eat it?', 'Return the bag at least 80% full with your invoice and we\'ll refund you. That\'s the palatability guarantee.'),
+            ('What if my dog won\'t eat it?', 'If your dog won\'t eat their first bag, send it back with less than a third used and we\'ll refund you. Return postage is on you. That\'s the palatability guarantee.'),
             ('Do you deliver to me?', f'Australia-wide. Metro orders over ${FREE_SHIP} ship free; regional freight is shown before you pay. Most orders leave within 24 hours.')]
     if p['kind'] == 'cat':
         base[0] = ('How do I switch my cat over?', 'Mix it into the old food over 7–10 days. Cats can be fussy, so go slower if needed.')
@@ -633,7 +652,7 @@ def story():
 </div></div></section>
 <section class="sec alt"><div class="wrap pad"><div class="split split-wide" style="align-items:center"><div class="stack-l"><p class="mono steel">Detector Dogs Australia</p><h2 class="d d-md">Dogs that work where it matters</h2>
 <p class="muted">Kris co-founded Detector Dogs Australia in 2000. Its teams search venues like the MCG and Marvel Stadium, the Port of Melbourne, hospitals and major events. Kris has been interviewed by SBS and Channel 9 about the work.</p>
-<p class="small muted">{tbc("NFL letter (Shannon Bodley, NFL Security) goes here once Kris has written permission")}</p></div>{pic('kris_sbs', '', 'ratio-11')}</div>
+</div>{pic('kris_sbs', '', 'ratio-11')}</div>
 <div class="strip mt-l">{''.join(f'<figure>{pic(s, "", "ratio-43")}<figcaption class="mono muted">{c}</figcaption></figure>' for s, c in (('dda1', 'MCG'), ('dda2', 'Port of Melbourne'), ('dda5', 'Grand Slam Oval'), ('dda4', 'Rubble search')))}</div></div></section>
 {rail_section(1, '45 years with working dogs', f'<h2 class="d d-md" style="margin-bottom:32px">From one Dobermann to Detector Dogs Australia</h2>{timeline()}<p class="small muted mt">{tbc("Kris to sign off every date")}, his own sites give 1980 and 1981 for the first Dobermann.</p>')}
 <section class="sec"><div class="wrap pad"><div class="g2">
@@ -659,10 +678,9 @@ def science():
 </div>""")}
 {rail_section(2, 'Gut health', f"""<div class="split"><div class="stack"><h2 class="d d-md">The gut does the work</h2>
 <p class="muted">Kelp, yeast extract and Yucca schidigera are in every formula for intestinal health. Purple Boost adds a nine-strain probiotic (134M CFU per gram), a prebiotic yeast fraction and purple carrot: 13 kg of carrots in every kilo of powder.</p>
-<a class="link" href="purple-boost.html">About Purple Boost →</a></div>
-<div class="notice">We don't make disease claims for Purple Boost. The old site's cancer and weight-loss statements came from a rat study and have been left off this site on purpose.</div></div>""", theme='')}
-{rail_section(3, 'Evidence', f"""<div class="split"><div class="stack-l"><h2 class="d d-md">One dog, two lab panels, one year apart</h2>
-<p class="muted">The first published evidence on the site: a working dog's full blood panel before and after twelve months on Performadog. A documented case, not a clinical trial, and written up that way.</p>
+<a class="link" href="purple-boost.html">About Purple Boost →</a></div></div>""", theme='')}
+{rail_section(3, 'Evidence', f"""<div class="split"><div class="stack-l"><h2 class="d d-md">Three years of bloodwork on one working dog</h2>
+<p class="muted">A working-line German Shepherd, tested by his vet at 3 months, 1 year and 3 years. A documented case, not a clinical trial, and written up that way.</p>
 <a class="btn btn-ember" href="case-study.html" style="align-self:flex-start">Read the case study</a></div>{lab_sheet()}</div>""")}
 <section class="sec" id="bill"><div class="wrap pad"><div class="row between" style="margin-bottom:28px"><div class="stack"><p class="mono steel">Ask Bill</p><h2 class="h2">41 questions, answered on camera</h2></div><p class="muted" style="max-width:26em">Bill's Q&amp;A library from the current site, carried across: sourcing, manufacturing, raw vs dry, the microbiome and more.</p></div>
 <div class="g4">{''.join(video_card(v) for v in VIDEOS[:8])}</div>
@@ -672,30 +690,34 @@ def science():
 
 
 def case_study():
-    rows = ''.join(f'''<div class="mrow"><div><p class="mono steel">{m} · {u}</p><p class="small muted" style="margin-top:4px">{w}</p></div>
-<div class="mbar" aria-hidden="true"><div class="axis"></div><div class="rng"></div></div>
-<div class="mvals"><span class="b">TBC</span><span class="muted">→</span><span class="a">TBC</span></div></div>''' for m, u, w in MARKERS)
+    n_opt = sum(1 for r in BLOOD if r[4] >= 2)
+    bars = ''.join(f'''<div class="bg-row"><div class="bg-l"><p class="bg-n">{n}</p><p class="small muted">{w}</p></div>
+<div class="bg-bars">{''.join(f'<div class="bg-b {k}"><span class="bg-t">{t}</span><span class="bg-track"><i style="width:{min(v, 2) / 2 * 100:.0f}%"></i></span><span class="bg-v">{"Optimal" if v >= 2 else ("Adequate" if v >= 1 else "Below ideal")}</span></div>' for k, t, v in (("p0", "3 months", a), ("p1", "1 year", b), ("p2", "3 years", c)))}</div></div>''' for n, w, a, b, c in BLOOD)
+    d = BLOOD_DOG
     body = f'''<section class="sec alt"><div class="wrap" style="padding-top:56px;padding-bottom:40px">
 <p class="mono steel" style="margin-bottom:20px">The science / Case study 01</p>
-<h1 class="d d-lg" style="max-width:15ch">Twelve months on Performadog, in one dog's bloodwork</h1>
-<p class="lead muted mt measure">{tbc("[Dog's name]")}, a {tbc("[age]")}-year-old working {tbc("[breed]")}, had a full blood panel on {tbc("[date 1]")}. After twelve months on Performadog the same panel was repeated at the same lab. Here is every result, against the lab's reference range.</p></div>
+<h1 class="d d-lg" style="max-width:16ch">Three years of bloodwork on one working dog</h1>
+<p class="lead muted mt measure">{d["owner"]}'s {d["breed"]} had routine vet blood tests at 3 months, 1 year and 3 years old, through {d["clinic"]}. After the first test he moved from his previous kibble to Performadog {d["food"]}, and stayed on it.</p></div>
 <div style="border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)"><div class="wrap pad-s stats">
-<div class="stat"><p class="n">1</p><span class="mono">Dog</span></div><div class="stat"><p class="n">12 mo</p><span class="mono">Between panels</span></div>
-<div class="stat"><p class="n">8</p><span class="mono">Markers shown</span></div><div class="stat"><p class="n">{tbc("[Lab]")}</p><span class="mono">Laboratory</span></div></div></div>
-<div class="wrap pad"><div class="row between" style="margin-bottom:12px"><h2 class="h2">The results</h2>
-<p class="mono muted" style="display:flex;gap:18px;flex-wrap:wrap"><span>○ {tbc("Date 1")}</span><span>● {tbc("Date 2")}</span><span><span style="display:inline-block;width:22px;height:10px;background:var(--band);vertical-align:middle"></span> Reference range</span></p></div>
-<div style="border-top:1px solid var(--hair)">{rows}</div>
+<div class="stat"><p class="n">1</p><span class="mono">Working dog</span></div><div class="stat"><p class="n">3</p><span class="mono">Vet blood tests</span></div>
+<div class="stat"><p class="n">3 yrs</p><span class="mono">Of results</span></div><div class="stat"><p class="n">{n_opt}/{len(BLOOD)}</p><span class="mono">Optimal at 3 years</span></div></div></div>
+<div class="wrap pad"><div class="row between" style="margin-bottom:18px;align-items:flex-end"><h2 class="h2">The results</h2>
+<p class="mono muted bg-key"><span><i class="p0"></i>3 months · previous kibble</span><span><i class="p1"></i>1 year · Performadog</span><span><i class="p2"></i>3 years · Performadog</span></p></div>
+<div class="bg">{bars}</div>
+<p class="small muted mt">Each group is scored from his vet lab reports: below ideal, adequate (in range but not ideal) or optimal (consistently in the healthy range).</p>
 </div></section>
 <section class="sec"><div class="wrap pad"><div class="split">
+<div class="stack"><p class="mono steel">What his owner saw</p><h2 class="h2">The numbers match the dog</h2>
+<ul class="ticks" style="grid-template-columns:1fr;font-size:16px"><li>Red cell count, haematocrit and haemoglobin up: more oxygen, more endurance</li><li>White cells balanced, monocytes down over time</li><li>Creatinine and urea settled into a healthy, stable range</li><li>Electrolytes steady across every test, even on hard training days</li><li>Liver enzymes back in the green, amylase and lipase normal throughout</li></ul>
+<blockquote class="cs-q">\u201c{d["quote"]}\u201d<cite>{d["owner"]}, owner</cite></blockquote></div>
 <div class="stack"><p class="mono steel">What it shows, and what it doesn't</p><h2 class="h2">One dog's documented results. Not a promise for every dog.</h2>
-<p class="muted">This is a single dog, not a controlled trial. Diet, training, age and health all affect bloodwork, so we can't say the food alone caused these changes. We publish the full reports so you and your vet can read them yourselves.</p></div>
-<div class="stack"><p class="mono muted">Bill Wiadrowski, animal nutritionist</p><p class="h2" style="font-size:22px">{tbc("Bill's plain-English read of the results")}</p>{pic('bill', 'Video: Bill walks through the two panels', 'ratio-169')}</div>
+<p class="muted">This is a single dog, not a controlled trial. A three-month-old puppy's bloods naturally differ from an adult's (growing puppies run higher ALP and lower creatinine, for example), so the first test isn't a clean before-and-after.</p>
+<p class="muted">What it does show: once he was on Performadog, every marker group sat in the optimal range at one year, and was still there at three years, through daily training and a high workload.</p></div>
 </div>
-<div class="g2 mt-l"><div class="stack"><h3 class="h3">How it was done</h3><ol class="muted" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px"><li>Baseline panel taken by {tbc("[vet clinic]")}, analysed by {tbc("[lab]")}.</li><li>The dog ate Performadog {tbc("[food]")} as its only diet for 12 months, with normal training.</li><li>The same panel repeated at the same lab.</li></ol></div>
-<div class="stack"><h3 class="h3">Read the reports</h3><a class="btn btn-line" href="#">Panel 1 (PDF) · {tbc("date")}</a><a class="btn btn-line" href="#">Panel 2 (PDF) · {tbc("date")}</a><p class="small muted">Got your own dog's bloodwork on Performadog? <a href="contact.html">Tell us</a>, we'd like to add more dogs.</p></div></div>
+<div class="card mt-l" style="padding:28px"><h3 class="h3">Got your own dog's bloodwork on Performadog?</h3><p class="muted" style="margin:8px 0 14px">We'd love to see it. Send it through and, with your OK, we'll add it to the case studies.</p><a class="btn btn-line" href="contact.html" style="align-self:flex-start">Send us your results</a></div>
 </div></section>
 {cta_band("See what your dog should eat.")}'''
-    return page('case-study.html', 'Lab case study | Performadog', 'One working dog, the same blood panel twelve months apart.', body, 'science.html')
+    return page('case-study.html', 'Lab case study | Performadog', 'Three years of vet bloodwork on one working German Shepherd fed Performadog.', body, 'science.html')
 
 
 def ingredients():
@@ -788,9 +810,9 @@ def where_to_buy():
 <div class="g2"><div class="stack card" style="padding:28px"><p class="mono steel">Direct</p><h2 class="h2">Order online</h2><p class="muted">Free metro delivery over ${FREE_SHIP}. Regional freight shown before you pay. Subscribe and it arrives before you run out.</p><a class="btn btn-ember" href="shop.html" style="align-self:flex-start">Shop the range</a></div>
 <div class="stack card" style="padding:28px"><p class="mono steel">Stockists</p><h2 class="h2">Near you</h2>
 <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Stockist</th><th>Area</th></tr></thead><tbody>
-<tr><td>{tbc("Keryn Mahoney (distributor)")}</td><td>Tasmania</td></tr><tr><td>{tbc("Peter Tsamtsikas (distributor)")}</td><td>Adelaide</td></tr><tr><td>{tbc("Michelle's Dog Behaviour & Training")}</td><td>Yarra Valley VIC</td></tr><tr><td>{tbc("New Zealand importer")}</td><td>New Zealand</td></tr></tbody></table></div>
-<p class="small">{tbc("Kris: send the current stockist list, or say it's direct only and this table comes out")}</p></div></div>
-<div class="tbc-block mt"><p class="mono">For breeders, kennels &amp; trainers</p><p class="small">Bulk and kennel pricing for breeders and trainers who feed several dogs or puppy packs for new owners. {tbc("Kris: is there a trade price?")}</p></div>''', '') + cta_band()
+<tr><td>Keryn Mahoney</td><td>Tasmania</td></tr></tbody></table></div>
+<p class="small muted">Everywhere else, order direct and we'll get it to your door.</p></div></div>
+<div class="card mt" style="padding:28px"><p class="mono steel">For breeders, kennels &amp; trainers</p><h2 class="h2" style="margin:8px 0">Feeding a lot of dogs?</h2><p class="muted">Kennel, breeder and volume orders are handled personally. Get in touch and we'll work out what suits you.</p><a class="btn btn-line" href="contact.html" style="align-self:flex-start;margin-top:12px">Enquire about volume orders</a></div>''', '') + cta_band()
     return page('where-to-buy.html', 'Where to buy | Performadog', 'Buy Performadog online or from a stockist.', body)
 
 
@@ -806,11 +828,13 @@ def delivery():
 <div class="ship-box" data-postcode style="align-self:start"><label class="lbl" for="pc2">Check your postcode</label><div class="field"><input id="pc2" inputmode="numeric" maxlength="4" placeholder="e.g. 4000"><button class="btn btn-ink" type="button" style="min-height:48px">Check</button></div><p class="small" data-postcode-out>We'll tell you if you're metro or regional.</p><p class="small muted">Preview logic, the real zones are set in Shopify.</p></div>
 </div>''', '') + plain_section(f'''<div class="split"><div class="stack-l"><p class="mono steel">Subscribe &amp; save</p><h2 class="d d-md">The next bag arrives before the last one runs out.</h2></div>
 <ul class="stack" style="margin:0;padding:0;list-style:none">
-<li><strong>{tbc("[X]%")} off every bag.</strong> <span class="muted">Timed to your dog's daily amount. The feeding guide works it out.</span></li>
+<li><strong>{SUB_PCT}% off every bag, every order.</strong> <span class="muted">A 15 kg Turkey Grain Free drops from {money(168)} to {money(sub_price(168))}. The discount is on the food, not freight.</span></li>
+<li><strong>Free metro delivery on every subscription order.</strong> <span class="muted">No minimum spend.</span></li>
+<li><strong>You pick how often.</strong> <span class="muted">Every 2, 4, 6 or 8 weeks, timed to how much your dog eats. The feeding guide works it out.</span></li>
 <li><strong>Free metro delivery</strong> <span class="muted">on every subscription order.</span></li>
 <li><strong>Skip, pause or cancel online.</strong> <span class="muted">No lock-in, no fees, no phone call needed.</span></li>
 <li><strong>Change food or bag size</strong> <span class="muted">between orders.</span></li></ul></div>''', 'alt', sid='subscribe') + plain_section(f'''<div class="split"><div class="stack-l"><p class="mono steel">The guarantee</p><h2 class="d d-md">If your dog won't eat it, you get your money back.</h2></div>
-<div class="stack"><p class="muted">Return the bag at least 80% full, with your invoice, and we'll refund you. {tbc("Kris: confirm the window (e.g. 30 days) and whether it covers repeat orders")}</p><p class="small muted">Your rights under Australian Consumer Law apply on top of this guarantee.</p></div></div>''', '', sid='guarantee') + cta_band()
+<div class="stack"><p class="muted">If your dog won't eat their first bag of Performadog, send it back with less than a third used, along with your invoice, and we'll refund you. It covers your first bag of each food. Return postage is paid by you.</p><p class="small muted">Your rights under Australian Consumer Law apply on top of this guarantee.</p></div></div>''', '', sid='guarantee') + cta_band()
     return page('delivery.html', 'Delivery, subscriptions & guarantee | Performadog', 'Delivery costs, subscriptions and the palatability guarantee.', body)
 
 
@@ -826,21 +850,21 @@ def faq():
               ('Ordering &amp; delivery', [('How much is delivery?', f'Metro orders over ${FREE_SHIP} ship free. Regional freight is shown before you pay.'),
                                          ('How fast is it?', 'Dispatched within 24 hours. Metro usually 2–4 business days, regional 5–7.'),
                                          ('How do subscriptions work?', 'Pick the food and how often. We send it before you run out. Skip, pause or cancel online.'),
-                                         ('What if my dog won\'t eat it?', 'Return the bag at least 80% full with your invoice for a refund.')])]
+                                         ('What if my dog won\'t eat it?', 'Send your first bag back with less than a third used and we\'ll refund you. Return postage is on you.')])]
     inner = ''
     for g, items in groups:
         acc = ''.join(f'<details class="acc"><summary>{q}</summary><div class="body"><p>{a}</p></div></details>' for q, a in items)
         inner += f'<div class="split split-narrow" style="margin-bottom:56px"><h2 class="h2">{g}</h2><div>{acc}</div></div>'
-    body = page_head('FAQ', ['Questions'], 'The ones we get asked most. Anything else, call Kris on ' + PHONE + '.') + plain_section(inner, '') + cta_band()
+    body = page_head('FAQ', ['Questions'], 'The ones we get asked most. Anything else, call us on ' + PHONE + ' or email service@performadog.com.au.') + plain_section(inner, '') + cta_band()
     return page('faq.html', 'FAQ | Performadog', 'Common questions about Performadog food, feeding and delivery.', body)
 
 
 def contact():
     body = page_head('Contact', ['Talk to us'], f'Questions about your dog\'s diet are welcome. That\'s how most of our customers started. Call {PHONE} or send a message.') + plain_section(f'''
 <div class="split"><div class="stack-l">
-<div class="stack"><p class="mono steel">Phone</p><p class="d d-md">{PHONE}</p><p class="muted small">{tbc("Hours")}</p></div>
+<div class="stack"><p class="mono steel">Phone</p><p class="d d-md">{PHONE}</p><p class="muted small">Ask for Tonia</p></div>
 <div class="stack"><p class="mono steel">Post</p><p>PO Box 372<br>Whittlesea VIC 3757</p></div>
-<div class="stack"><p class="mono steel">Email</p><p>{tbc("[store email]")}</p></div></div>
+<div class="stack"><p class="mono steel">Email</p><p><a href="mailto:service@performadog.com.au">service@performadog.com.au</a></p></div></div>
 <form class="stack card" style="padding:28px" data-preview>
 <label class="lbl" for="n">Name</label><input class="input" id="n" autocomplete="name">
 <label class="lbl" for="e">Email</label><input class="input" id="e" type="email" autocomplete="email">

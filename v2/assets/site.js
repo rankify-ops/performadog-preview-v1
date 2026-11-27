@@ -57,18 +57,25 @@
       b.setAttribute('aria-pressed', 'true');
       var p = parseFloat(b.getAttribute('data-p')), kg = parseFloat(b.getAttribute('data-kg'));
       if (onceP) onceP.textContent = '$' + p.toFixed(2);
+      var pct = parseFloat(pdp.getAttribute('data-sub-pct') || '0'), sp = Math.round(p * (100 - pct)) / 100;
+      var sw = $('[data-sub-was]', pdp), ss = $('[data-sub-save]', pdp);
+      if (subP) subP.textContent = '$' + sp.toFixed(2);
+      if (sw) sw.textContent = '$' + p.toFixed(2);
+      if (ss) ss.textContent = '$' + (p - sp).toFixed(2);
       if (price) price.textContent = '$' + p.toFixed(2);
       if (per && kg) per.textContent = '$' + (p / kg).toFixed(2) + '/kg';
       var pdEl = $('[data-pdp-pd]'); if (pdEl && b.getAttribute('data-pd')) pdEl.textContent = '$' + b.getAttribute('data-pd') + '/day';
       var sa = $('[data-sa-price]'); if (sa) sa.textContent = '$' + p + ' · ' + b.getAttribute('data-size');
     }
     sizes.forEach(function (b) { if (!b.disabled) b.addEventListener('click', function () { pick(b); }); });
+    $$('[data-freq]', pdp).forEach(function (c) { c.addEventListener('click', function () { $$('[data-freq]', pdp).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); c.setAttribute('aria-pressed', 'true'); }); });
     var opts = $$('.opt', pdp);
     opts.forEach(function (o) {
       o.addEventListener('click', function () {
         opts.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
         o.setAttribute('aria-pressed', 'true');
         var l = atc && atc.querySelector('[data-atc-label]'); if (l) l.textContent = o.getAttribute('data-mode') === 'sub' ? 'Add to cart · subscribe' : 'Add to cart';
+        var how = $('[data-sub-how]', pdp); if (how) how.hidden = o.getAttribute('data-mode') !== 'sub';
       });
     });
   }
@@ -193,6 +200,7 @@
     if (ex) ex.qty++; else cart.push({ id: item.id, name: item.name, size: item.size, price: +item.price, img: item.img, qty: 1 });
     save(); render(); open();
   }
+  window.pdCartAdd = add;
   var co = $('[data-checkout]'); if (co) co.addEventListener('click', function () { $('[data-checkout-msg]').textContent = 'Preview only. On the live site this goes to Shopify checkout.'; });
   // Buy boxes
   $$('[data-buy]').forEach(function (bx) {
@@ -216,7 +224,9 @@
   function pdpAdd() {
     var s = $('.size[aria-pressed="true"]'); if (!s) return;
     var sub = $('.opt[data-mode="sub"][aria-pressed="true"]');
-    add({ id: atc.getAttribute('data-id'), name: atc.getAttribute('data-name'), img: atc.getAttribute('data-img'), size: s.getAttribute('data-size') + (sub ? ' · subscription' : ''), price: s.getAttribute('data-p') });
+    var pdpEl = $('[data-pdp]'), pct = sub && pdpEl ? parseFloat(pdpEl.getAttribute('data-sub-pct') || '0') : 0;
+    var fq = $('[data-freq][aria-pressed="true"]'), p = parseFloat(s.getAttribute('data-p'));
+    add({ id: atc.getAttribute('data-id') + (sub ? '-sub' : ''), name: atc.getAttribute('data-name'), img: atc.getAttribute('data-img'), size: s.getAttribute('data-size') + (sub ? ' · every ' + (fq ? fq.getAttribute('data-freq') : '6') + ' weeks · ' + pct + '% off' : ''), price: (Math.round(p * (100 - pct)) / 100).toFixed(2) });
   }
   if (atc) {
     atc.addEventListener('click', pdpAdd);
@@ -327,4 +337,19 @@
   function close(){if(d.close)d.close();else d.removeAttribute('open')}
   d.querySelector('[data-ingd-close]').addEventListener('click',close);
   d.addEventListener('click',function(e){if(e.target===d)close()});
+})();
+
+/* Bundle: any food bag + Purple Boost 1 kg tub, both discounted */
+(function(){
+  var bx=document.querySelector('[data-bundle]'); if(!bx) return;
+  var pb=parseFloat(bx.getAttribute('data-pb-price')), pct=parseFloat(bx.getAttribute('data-pct'));
+  function cur(){var s=document.querySelector('.size[aria-pressed="true"]');return s?{p:parseFloat(s.getAttribute('data-p')),size:s.getAttribute('data-size')}:null}
+  function money(v){return '$'+v.toFixed(2)}
+  function upd(){var c=cur(); if(!c) return; var was=c.p+pb, now=Math.round(was*(100-pct))/100;
+    bx.querySelector('[data-bundle-was]').textContent=money(was); bx.querySelector('[data-bundle-now]').textContent=money(now); bx.querySelector('[data-bundle-size]').textContent=c.size;}
+  document.querySelectorAll('.size').forEach(function(b){b.addEventListener('click',function(){setTimeout(upd,0)})});
+  var btn=bx.querySelector('[data-bundle-add]');
+  btn.addEventListener('click',function(){var c=cur(); if(!c||!window.pdCartAdd) return; var k=(100-pct)/100;
+    window.pdCartAdd({id:btn.getAttribute('data-id')+'-bundle',name:btn.getAttribute('data-name'),img:btn.getAttribute('data-img'),size:c.size+' · BUNDLE',price:(Math.round(c.p*k*100)/100).toFixed(2)});
+    window.pdCartAdd({id:'purple-boost-1kg-bundle',name:'Purple Boost',img:'assets/img/product/purple_boost_3-cut.webp',size:'1.08 kg tub · BUNDLE',price:(Math.round(pb*k*100)/100).toFixed(2)});});
 })();

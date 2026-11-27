@@ -312,3 +312,4 @@ html,body.glass{overflow-x:clip}
 @media (max-width:899px){.glass .fr-img{aspect-ratio:auto;max-height:none}.glass .fr-img img{height:auto;object-fit:contain}}
 .glass section.needs-band{background:linear-gradient(115deg,#c2321a 0%,#d9431c 45%,#ee7a1f 100%)!important}
 .glass .needs-band .needs::before{content:none}
+.glass .sub-how{background:var(--glass-bg);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border:1px solid var(--glass-line);border-radius:18px}

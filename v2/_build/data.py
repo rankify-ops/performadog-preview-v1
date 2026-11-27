@@ -2,7 +2,7 @@
 # Woo catalogue export in rankify-ops/performadog-theme, and Kris's own sites.
 # Anything Kris still has to confirm is wrapped in tbc(...) by the templates.
 
-PHONE = "0418 348 804"
+PHONE = "0422 636 489"
 FREE_SHIP = 150
 
 # Feeding table printed on the bag (g/day by body weight)
@@ -30,7 +30,7 @@ def per_day(price, bag_kg, dog_kg=30):
 PRODUCTS = [
     dict(slug="turkey-grain-free", ings=["Turkey","Poultry oil","Lamb","Field peas","Chickpeas","Lentils","Sweet lupins","Egg","Carrots","Spinach","Parsley","Kelp","Tapioca","Yeast extract"], ings_tbc=False, name="Turkey Grain Free", full="Performadog Turkey Grain Free",
          kind="dog", job="Working & sport", code="PD-01", img="performa_GFturkey_lamb-cut.webp",
-         sizes=[("2.5 kg", 2.5, 48), ("9 kg", 9, 125), ("15 kg", 15, 168), ("20 kg", 20, None)],
+         sizes=[("2.5 kg", 2.5, 48), ("9 kg", 9, 125), ("15 kg", 15, 168)],
          analysis=[("Crude protein (min)", "32%"), ("Crude fat (min)", "22%"), ("Crude fibre (max)", "4%"),
                    ("Ash (typical)", "7.5%"), ("Calcium", "1.5%"), ("Phosphorus", "1.0%")],
          protein="32", fat="22", ing_key=2,
@@ -40,7 +40,7 @@ PRODUCTS = [
          tags="dog working sport"),
     dict(slug="ocean-fish", ings=["Wild-caught tuna","Lamb","Fish oil","Lamb fat","Rice","Oat groats","Sweet lupins","Alfalfa","Garlic","Carrots","Spinach","Parsley","Kelp","Yeast extract","Methionine"], ings_tbc=True, name="Ocean Fish", full="Performadog Ocean Fish",
          kind="dog", job="Sensitive gut & skin", code="PD-02", img="performa_GF_ocean-fish-cut.webp",
-         sizes=[("2.5 kg", 2.5, 48), ("9 kg", 9, 120), ("15 kg", 15, 160), ("20 kg", 20, None)],
+         sizes=[("2.5 kg", 2.5, 48), ("9 kg", 9, 120), ("15 kg", 15, 160)],
          analysis=[("Crude protein (min)", "22%"), ("Crude fat (min)", "14%"), ("Crude fibre (max)", "4%"),
                    ("Ash (typical)", "7%"), ("Calcium", "1.3%"), ("Phosphorus", "0.8%")],
          protein="22", fat="14", ing_key=1,
@@ -50,7 +50,7 @@ PRODUCTS = [
          tags="dog sensitive"),
     dict(slug="puppy-lamb-and-fish", ings=["Australian lamb","Wild-caught tuna","Lamb fat","Rice","Oat groats","Sweet lupins","Carrots","Spinach","Parsley","Kelp","Yeast extract","Yucca schidigera"], ings_tbc=True, name="Puppy Lamb & Fish", full="Performadog Puppy Lamb & Fish",
          kind="dog", job="Growth", code="PD-03", img="01_Performadog_Puppy-Single-cut.webp",
-         sizes=[("2.5 kg", 2.5, 48), ("9 kg", 9, 125), ("15 kg", 15, 168), ("20 kg", 20, None)],
+         sizes=[("2.5 kg", 2.5, 48), ("9 kg", 9, 125), ("15 kg", 15, 168)],
          analysis=[("Crude protein (min)", "29%"), ("Crude fat (min)", "18%"), ("Crude fibre (max)", "3%"),
                    ("Ash (typical)", "10%"), ("Calcium", "1.9%"), ("Phosphorus", "1.4%")],
          analysis_tbc=True, protein="29", fat="18", ing_key=0,
@@ -106,6 +106,19 @@ MARKERS = [("Haemoglobin", "g/L", "Carries oxygen to working muscle."),
            ("Total protein", "g/L", "A broad read on nutrition and hydration."),
            ("Albumin", "g/L", "The main blood protein; reflects protein status."),
            ("ALT", "U/L", "A liver enzyme.")]
+
+# Josh Costanzo's working-line German Shepherd. Vet bloods at 3 months (previous kibble), 1 year and 3 years (Performadog Turkey Grain Free).
+# Scores from the owner's summary of the lab results: 0 poor, 1 adequate (in range, not ideal), 2 optimal.
+BLOOD = [("Red blood cell health", "Red cell count, MCV and MCH: how well blood carries oxygen", 1, 2, 2),
+         ("Haematocrit & haemoglobin", "Oxygen-carrying capacity for endurance", 1, 2, 2),
+         ("Kidney function", "Creatinine and urea", 0.5, 1.5, 2),
+         ("Liver enzymes (ALP)", "Liver and growth enzyme", 0.3, 2, 2),
+         ("Reticulocyte health", "New red cells: bone marrow activity and iron uptake", 0.5, 2, 2),
+         ("Electrolyte balance", "Sodium, potassium and chloride: hydration and muscle", 1, 2, 2),
+         ("Immune markers", "Neutrophils, lymphocytes and monocytes", 1, 2, 2),
+         ("Protein balance", "How well protein is used", 1, 2, 2)]
+BLOOD_DOG = dict(owner="Josh Costanzo", breed="working-line German Shepherd", sex="male", clinic="Monash Vet Clinic, Melbourne", food="Turkey Grain Free",
+                 quote="His energy is consistent, his focus razor-sharp, and his recovery fast. His digestion is clean, and he is excited at every meal.")
 
 # Real testimonials from performadog.com.au/testimonials. Excerpts are verbatim.
 # tags: working sport breeder family sensitive puppy cat. rel: material connection to disclose.
