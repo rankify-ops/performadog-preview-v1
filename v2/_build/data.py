@@ -117,6 +117,14 @@ BLOOD = [("Red blood cell health", "Red cell count, MCV and MCH: how well blood 
          ("Electrolyte balance", "Sodium, potassium and chloride: hydration and muscle", 1, 2, 2),
          ("Immune markers", "Neutrophils, lymphocytes and monocytes", 1, 2, 2),
          ("Protein balance", "How well protein is used", 1, 2, 2)]
+BLOOD_PLAIN = {"Red blood cell health": ("More oxygen, more endurance", "Red cell count, MCV, MCH"),
+               "Haematocrit & haemoglobin": ("Stronger oxygen delivery", "Haematocrit, haemoglobin"),
+               "Kidney function": ("Healthier kidneys", "Creatinine, urea"),
+               "Liver enzymes (ALP)": ("Liver back in the green", "ALP liver enzyme"),
+               "Reticulocyte health": ("Strong red cell renewal", "Reticulocytes"),
+               "Electrolyte balance": ("Hydration and muscle support", "Sodium, potassium, chloride"),
+               "Immune markers": ("Stronger immune system", "White blood cells"),
+               "Protein balance": ("Better protein use", "Protein balance")}
 BLOOD_DOG = dict(owner="Josh Costanzo", breed="working-line German Shepherd", sex="male", clinic="Monash Vet Clinic, Melbourne", food="Turkey Grain Free",
                  quote="His energy is consistent, his focus razor-sharp, and his recovery fast. His digestion is clean, and he is excited at every meal.")
 

@@ -691,8 +691,21 @@ def science():
 
 def case_study():
     n_opt = sum(1 for r in BLOOD if r[4] >= 2)
-    bars = ''.join(f'''<div class="bg-row"><div class="bg-l"><p class="bg-n">{n}</p><p class="small muted">{w}</p></div>
-<div class="bg-bars">{''.join(f'<div class="bg-b {k}"><span class="bg-t">{t}</span><span class="bg-track"><i style="width:{min(v, 2) / 2 * 100:.0f}%"></i></span><span class="bg-v">{"Optimal" if v >= 2 else ("Adequate" if v >= 1 else "Below ideal")}</span></div>' for k, t, v in (("p0", "3 months", a), ("p1", "1 year", b), ("p2", "3 years", c)))}</div></div>''' for n, w, a, b, c in BLOOD)
+    def word(v):
+        return "Optimal" if v >= 2 else ("Adequate" if v >= 1 else "Below ideal")
+
+    def note(b, c):
+        if b >= 2 and c >= 2:
+            return "Optimal at 1 year and 3 years"
+        return f"{word(b)} at 1 year, {word(c).lower()} at 3 years"
+    n_before = sum(1 for r in BLOOD if r[2] >= 2)
+    rows = ''.join(f'''<div class="ba-row"><div class="ba-l"><p class="ba-n">{BLOOD_PLAIN[n][0]}</p><p class="ba-s">{BLOOD_PLAIN[n][1]}</p></div>
+<div class="ba-c"><span class="pill {"pl-low" if a < 1 else "pl-ok"}">{word(a)}</span></div><span class="ba-arrow" aria-hidden="true">→</span>
+<div class="ba-c"><span class="pill pl-opt">{word(c)}{" ✓" if c >= 2 else ""}</span><span class="ba-note">{note(b, c)}</span></div></div>''' for n, w, a, b, c in BLOOD)
+    bars = f'''<div class="ba-head"><div class="ba-big"><p class="mono muted">Before Performadog</p><p class="ba-num muted">{n_before}<small>/{len(BLOOD)}</small></p><p class="small muted">optimal at 3 months</p></div>
+<span class="ba-arrow big" aria-hidden="true">→</span>
+<div class="ba-big on"><p class="mono">On Performadog</p><p class="ba-num grad">{n_opt}<small>/{len(BLOOD)}</small></p><p class="small">optimal at 3 years</p></div></div>
+<div class="ba"><div class="ba-row ba-th"><span></span><span>Before<small>3 months, previous kibble</small></span><span></span><span>On Performadog<small>Turkey Grain Free</small></span></div>{rows}</div>'''
     d = BLOOD_DOG
     body = f'''<section class="sec alt"><div class="wrap" style="padding-top:56px;padding-bottom:40px">
 <p class="mono steel" style="margin-bottom:20px">The science / Case study 01</p>
@@ -702,8 +715,8 @@ def case_study():
 <div class="stat"><p class="n">1</p><span class="mono">Working dog</span></div><div class="stat"><p class="n">3</p><span class="mono">Vet blood tests</span></div>
 <div class="stat"><p class="n">3 yrs</p><span class="mono">Of results</span></div><div class="stat"><p class="n">{n_opt}/{len(BLOOD)}</p><span class="mono">Optimal at 3 years</span></div></div></div>
 <div class="wrap pad"><div class="row between" style="margin-bottom:18px;align-items:flex-end"><h2 class="h2">The results</h2>
-<p class="mono muted bg-key"><span><i class="p0"></i>3 months · previous kibble</span><span><i class="p1"></i>1 year · Performadog</span><span><i class="p2"></i>3 years · Performadog</span></p></div>
-<div class="bg">{bars}</div>
+</div>
+{bars}
 <p class="small muted mt">Scored from his vet lab reports: below ideal, adequate or optimal.</p>
 </div></section>
 <section class="sec"><div class="wrap pad stack-l">
