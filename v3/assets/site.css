@@ -997,3 +997,19 @@ h2.d-md{max-width:22ch;text-wrap:balance}
 .blood-sec .d{max-width:none}
 .bmini{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--hair);background:var(--surface);font-size:14px;line-height:1.35;color:var(--ink);text-decoration:none}
 .bmini b{font:900 24px/1 var(--font-d);white-space:nowrap}.bmini b>span:first-child{color:var(--muted)}
+/* Blood results: head and table fill the full width, columns line up */
+.ba,.ba-head{max-width:none}
+.blood-sec .measure{max-width:none}
+.ba-head{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch;margin:8px 0 20px}
+.ba-head .ba-arrow{display:none}
+.ba-big{position:relative;padding:clamp(14px,2.2vw,28px);border-radius:20px;background:var(--surface);border:1px solid var(--hair);gap:6px}
+.ba-big + .ba-arrow + .ba-big::before{content:"→";position:absolute;left:-8px;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:linear-gradient(90deg,#d9302b,#ee7a1f);color:#fff;font-weight:900;font-size:16px;display:grid;place-items:center;z-index:1}
+.ba-row{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}
+@media (max-width:820px){.ba-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){
+  .ba-head{gap:8px;flex-wrap:initial}
+  .ba-big{padding:12px 10px;border-radius:14px}
+  .ba-num{font-size:44px}
+  .ba-big + .ba-arrow + .ba-big::before{width:22px;height:22px;font-size:11px;left:-4px}
+  .ba-row{gap:8px}
+}
