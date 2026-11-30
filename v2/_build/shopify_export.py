@@ -89,6 +89,7 @@ tail = rewrite(tail)
 tail = tail.replace('<p class="mono" style="opacity:.7">Preview build by Rankify</p>', '')
 tail = tail.replace('<button class="btn btn-ember btn-block" type="button" data-checkout>Checkout</button><p class="small muted center" data-checkout-msg></p>',
                     '<a class="btn btn-ember btn-block" href="/checkout" data-checkout>Checkout</a>')
+tail = tail.replace('Subscribe at checkout and save on every bag. Regional freight shown before you pay.', 'Metro delivery is free over $150. Regional freight is shown before you pay.')
 tail = tail.replace('© 2026 Forell', '© {{ "now" | date: "%Y" }} Forell')
 write('sections/pd-footer.liquid', tail + SCHEMA('Footer and cart'))
 
@@ -176,7 +177,7 @@ for name, body in ACCOUNT.items():
 
 # ---------- assets ----------
 css = open(os.path.join(V3, 'assets', 'site.css')).read() + '\n' + open(os.path.join(V3, 'assets', 'glass.css')).read()
-css += '\n.cart .ci img{object-fit:contain}\n.shopify-section{display:contents}\nmain .shopify-section{display:block}\n'
+css += '\n[hidden]{display:none!important}\n.cart .ci img{object-fit:contain}\n.shopify-section{display:contents}\nmain .shopify-section{display:block}\n'
 write('assets/pd.css', css)
 
 js = open(os.path.join(V3, 'assets', 'site.js')).read()
