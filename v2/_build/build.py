@@ -402,11 +402,14 @@ def _score_cell(v, label):
     return f'<td class="bs {lvl}"><span class="bs-bar"><i style="width:{min(v, 2) / 2 * 100:.0f}%"></i></span><span class="bs-w">{word}</span><span class="sr"> at {label}</span></td>'
 
 
+TESTS_HTML = '''<ol class="tests"><li><b>Test 1 · age 3 months</b><span>Eating another brand of dry kibble</span></li><li class="sw"><b>Switched to Performadog</b><span>Turkey Grain Free, and stayed on it</span></li><li><b>Test 2 · age 1 year</b><span>After 9 months eating Performadog</span></li><li><b>Test 3 · age 3 years</b><span>After nearly 3 years eating Performadog</span></li></ol>'''
+
+
 def lab_sheet():
     rows = ''.join(f'<tr><th scope="row">{n}</th>{_score_cell(a, "3 months")}{_score_cell(b, "1 year")}{_score_cell(c, "3 years")}</tr>' for n, _, a, b, c in BLOOD)
     return f'''<div class="sheet"><div class="sheet-h"><p class="mono">Vet blood results · German Shepherd</p><p class="mono" style="color:#565a54">{BLOOD_DOG["clinic"]}</p></div>
-<div style="overflow-x:auto"><table class="bsheet"><thead><tr><th>Marker group</th><th>3 months<small>previous kibble</small></th><th>1 year<small>Performadog</small></th><th>3 years<small>Performadog</small></th></tr></thead><tbody>{rows}</tbody></table></div>
-<p class="sheet-n">One dog's documented results, scored from his vet lab reports. Individual results vary.</p></div>'''
+<div style="overflow-x:auto"><table class="bsheet"><thead><tr><th>Marker group</th><th>Age 3 months<small>Fed other dry kibble</small></th><th>Age 1 year<small>9 months on Performadog</small></th><th>Age 3 years<small>~3 years on Performadog</small></th></tr></thead><tbody>{rows}</tbody></table></div>
+<p class="sheet-n">Same dog, tested by his vet three times. First test while eating another brand of dry kibble, then switched to Performadog. Scored from his vet lab reports. Individual results vary.</p></div>'''
 
 
 # ---- pages --------------------------------------------------------------------
@@ -696,16 +699,16 @@ def case_study():
 
     def note(b, c):
         if b >= 2 and c >= 2:
-            return "Optimal at 1 year and 3 years"
-        return f"{word(b)} at 1 year, {word(c).lower()} at 3 years"
+            return "After 9 months and ~3 years"
+        return f"{word(b)} at 9 months, optimal by ~3 years"
     n_before = sum(1 for r in BLOOD if r[2] >= 2)
     rows = ''.join(f'''<div class="ba-row"><div class="ba-l"><p class="ba-n">{BLOOD_PLAIN[n][0]}</p><p class="ba-s">{BLOOD_PLAIN[n][1]}</p></div>
 <div class="ba-c"><span class="pill {"pl-low" if a < 1 else "pl-ok"}">{word(a)}</span></div><span class="ba-arrow" aria-hidden="true">→</span>
 <div class="ba-c"><span class="pill pl-opt">{word(c)}{" ✓" if c >= 2 else ""}</span><span class="ba-note">{note(b, c)}</span></div></div>''' for n, w, a, b, c in BLOOD)
-    bars = f'''<div class="ba-head"><div class="ba-big"><p class="mono muted">Before Performadog</p><p class="ba-num muted">{n_before}<small>/{len(BLOOD)}</small></p><p class="small muted">optimal at 3 months</p></div>
+    bars = f'''<div class="ba-head"><div class="ba-big"><p class="mono muted">Before · other dry kibble</p><p class="ba-num muted">{n_before}<small>/{len(BLOOD)}</small></p><p class="small muted">optimal, age 3 months</p></div>
 <span class="ba-arrow big" aria-hidden="true">→</span>
-<div class="ba-big on"><p class="mono">On Performadog</p><p class="ba-num grad">{n_opt}<small>/{len(BLOOD)}</small></p><p class="small">optimal at 3 years</p></div></div>
-<div class="ba"><div class="ba-row ba-th"><span></span><span>Before<small>3 months, previous kibble</small></span><span></span><span>On Performadog<small>Turkey Grain Free</small></span></div>{rows}</div>'''
+<div class="ba-big on"><p class="mono">After · eating Performadog</p><p class="ba-num grad">{n_opt}<small>/{len(BLOOD)}</small></p><p class="small">optimal, after ~3 years on it</p></div></div>
+<div class="ba"><div class="ba-row ba-th"><span></span><span>Before<small>Age 3 months, fed other dry kibble</small></span><span></span><span>After<small>Fed Performadog Turkey Grain Free</small></span></div>{rows}</div>'''
     d = BLOOD_DOG
     body = f'''<section class="sec alt"><div class="wrap" style="padding-top:56px;padding-bottom:40px">
 <p class="mono steel" style="margin-bottom:20px">The science / Case study 01</p>
@@ -714,7 +717,7 @@ def case_study():
 <div style="border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)"><div class="wrap pad-s stats">
 <div class="stat"><p class="n">1</p><span class="mono">Working dog</span></div><div class="stat"><p class="n">3</p><span class="mono">Vet blood tests</span></div>
 <div class="stat"><p class="n">3 yrs</p><span class="mono">Of results</span></div><div class="stat"><p class="n">{n_opt}/{len(BLOOD)}</p><span class="mono">Optimal at 3 years</span></div></div></div>
-<div class="wrap pad"><div class="row between" style="margin-bottom:18px;align-items:flex-end"><h2 class="h2">The results</h2>
+<div class="wrap pad"><div class="stack" style="margin-bottom:22px"><h2 class="h2">How it was tested</h2>{TESTS_HTML}</div><div class="row between" style="margin-bottom:18px;align-items:flex-end"><h2 class="h2">The results</h2>
 </div>
 {bars}
 <p class="small muted mt">Scored from his vet lab reports: below ideal, adequate or optimal.</p>

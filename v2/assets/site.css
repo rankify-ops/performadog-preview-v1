@@ -961,3 +961,10 @@ h2.d-md{max-width:22ch;text-wrap:balance}
   .ba-note{white-space:normal}
   .ba-head{gap:12px}
 }
+.tests{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:900px){.tests{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tests li{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--hair);font-size:14px}
+.tests li span{color:var(--muted);font-size:13.5px}
+.tests li.sw{background:linear-gradient(90deg,#d9302b,#ee7a1f);color:#fff;border:0}
+.tests li.sw span{color:rgba(255,255,255,.9)}
+@media (max-width:640px){.ba-head{flex-wrap:nowrap;align-items:flex-start;gap:10px}.ba-head .ba-big{flex:1;min-width:0}.ba-head .mono{font-size:10.5px;letter-spacing:.06em}.ba-num{font-size:60px}.ba-arrow.big{font-size:30px;margin-top:34px}}
