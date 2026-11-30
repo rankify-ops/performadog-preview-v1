@@ -28,7 +28,7 @@ def pic(slot, label, cls='ratio-43', extra='', eager=False):
 
 
 def tbc(text):
-    return f'<span class="tbc" title="Needs Kris">{text}</span>'
+    return ''  # open items live in the launch plan, not on the page
 
 
 SUB_PCT = 5  # Kris: 5% off subscription bags (not freight), free metro delivery
@@ -431,9 +431,9 @@ def home():
     feeds = ''.join(feed_card(BY_SLUG[s]) for s in ('turkey-grain-free', 'ocean-fish', 'puppy-lamb-and-fish', 'purple-boost'))
     tl = ''.join(f'<li><p class="yr">{y}</p><p class="small muted" style="margin-top:6px">{x}</p></li>' for y, x in TIMELINE if y in ('1980', '1982', '2000', '2003', '2015', '2018'))
     strip = ''.join(f'<figure>{pic(s, "", "ratio-43")}<figcaption class="mono muted">{c}</figcaption></figure>' for s, c in (('dda1', 'MCG · corporate box search'), ('dda2', 'Port of Melbourne · truck search'), ('dda3', 'Vehicle search'), ('dda4', 'Rubble search')))
-    dogs = (dogcard(t['craig'], 'SAR team', 'Search &amp; rescue', 'James Craig · video to film') +
-            dogcard(t['allgemein'], 'Rolex', 'Rottweiler · 20 km endurance', 'Allgemein Rottweilers · video to film') +
-            dogcard(t['wilson'], 'Koda', 'Labrador · medical alert', 'Derek Wilson · video to film'))
+    dogs = (dogcard(t['craig'], 'SAR team', 'Search &amp; rescue', 'James Craig') +
+            dogcard(t['allgemein'], 'Rolex', 'Rottweiler · 20 km endurance', 'Allgemein Rottweilers') +
+            dogcard(t['wilson'], 'Koda', 'Labrador · medical alert', 'Derek Wilson'))
     body = f'''
 <section class="sec hero"><div class="wrap">
 <div class="hero2">
@@ -657,10 +657,10 @@ def story():
 <p class="muted">Kris co-founded Detector Dogs Australia in 2000. Its teams search venues like the MCG and Marvel Stadium, the Port of Melbourne, hospitals and major events. Kris has been interviewed by SBS and Channel 9 about the work.</p>
 </div>{pic('kris_sbs', '', 'ratio-11')}</div>
 <div class="strip mt-l">{''.join(f'<figure>{pic(s, "", "ratio-43")}<figcaption class="mono muted">{c}</figcaption></figure>' for s, c in (('dda1', 'MCG'), ('dda2', 'Port of Melbourne'), ('dda5', 'Grand Slam Oval'), ('dda4', 'Rubble search')))}</div></div></section>
-{rail_section(1, '45 years with working dogs', f'<h2 class="d d-md" style="margin-bottom:32px">From one Dobermann to Detector Dogs Australia</h2>{timeline()}<p class="small muted mt">{tbc("Kris to sign off every date")}, his own sites give 1980 and 1981 for the first Dobermann.</p>')}
+{rail_section(1, '45 years with working dogs', f'<h2 class="d d-md" style="margin-bottom:32px">From one Dobermann to Detector Dogs Australia</h2>{timeline()}<p class="small muted mt">{tbc("Kris to sign off every date")}</p>')}
 <section class="sec"><div class="wrap pad"><div class="g2">
-<article class="stack">{pic('bill', 'Photo: Bill Wiadrowski', 'ratio-43')}<p class="mono steel">The nutritionist</p><h2 class="h2">Bill Wiadrowski</h2>
-<p class="muted">Animal nutritionist designing dog and cat diets since 1986, and the mind behind Nutrient Ramping. Kris and Bill have built Performadog together since 2018. {tbc("Qualifications")}</p><a class="link" href="science.html#bill">Watch Bill answer 41 questions →</a></article>
+<article class="stack">{pic('bill', 'Photo: Bill Wiadrowski', 'ratio-43') if IMG.get('bill') else ''}<p class="mono steel">The nutritionist</p><h2 class="h2">Bill Wiadrowski</h2>
+<p class="muted">Animal nutritionist designing dog and cat diets since 1986, and the mind behind Nutrient Ramping. Kris and Bill have built Performadog together since 2018. {tbc("Qualifications")}</p><a class="link" href="science.html#bill">Watch Bill answer {len(VIDEOS)} questions →</a></article>
 <article class="stack">{pic('kennel', 'Photo: Kris and Tonia', 'ratio-43')}<p class="mono steel">Kris &amp; Tonia</p><h2 class="h2">Von Forell, Kinglake Ranges</h2>
 <p class="muted">Kris and Tonia run Von Forell from Pheasant Creek, 45 km north of Melbourne. Von Forell litters are raised on Performadog. Kris also co-founded Detector Dogs Australia, whose teams work venues like the MCG and Port of Melbourne.</p><a class="link" href="https://www.vonforell.com/">Visit Von Forell →</a></article>
 </div>
@@ -685,7 +685,7 @@ def science():
 {rail_section(3, 'Evidence', f"""<div class="split"><div class="stack-l"><h2 class="d d-md">Before and after Performadog, in the bloodwork</h2>
 <p class="muted">A working-line German Shepherd, tested by his vet before and after switching to Performadog Grain Free. Every marker group went to optimal.</p>
 <a class="btn btn-ember" href="case-study.html" style="align-self:flex-start">Read the case study</a></div>{lab_sheet()}</div>""")}
-<section class="sec" id="bill"><div class="wrap pad"><div class="row between" style="margin-bottom:28px"><div class="stack"><p class="mono steel">Ask Bill</p><h2 class="h2">41 questions, answered on camera</h2></div><p class="muted" style="max-width:26em">Bill's Q&amp;A library from the current site, carried across: sourcing, manufacturing, raw vs dry, the microbiome and more.</p></div>
+<section class="sec" id="bill"><div class="wrap pad"><div class="row between" style="margin-bottom:28px"><div class="stack"><p class="mono steel">Ask Bill</p><h2 class="h2">{len(VIDEOS)} questions, answered on camera</h2></div><p class="muted" style="max-width:26em">Bill's Q&amp;A library from the current site, carried across: sourcing, manufacturing, raw vs dry, the microbiome and more.</p></div>
 <div class="g4">{''.join(video_card(v) for v in VIDEOS[:8])}</div>
 <a class="btn btn-line mt" href="library.html#videos">All {len(VIDEOS)} answers →</a></div></section>
 {cta_band()}'''
@@ -750,12 +750,12 @@ def ingredients():
 <ul class="ing">{li}</ul><p class="small muted">Plus vitamins A, C, D3, E, K, B1, B2, B6, B12, niacin, pantothenate, folic acid and biotin; minerals calcium, phosphorus, sodium, copper, zinc, iron, manganese and iodine. Preserved with vitamin E and rosemary oil.</p>
 {('<p class="small">' + tbc("Order to confirm against the current bag") + '</p>') if p.get("ings_tbc") else '<p class="small muted">Order taken from the printed bag.</p>'}</div></details>'''
     sources = [('Turkey', 'Australia', 'Lean single-source protein'), ('Lamb', 'Australia · grass-fed', 'Second red-meat protein and natural fat'),
-               ('Wild-caught tuna', tbc('Origin'), 'Protein and omega-3'), ('Kangaroo', 'Australia · wild', 'Novel protein for cats that react to chicken'),
-               ('Sweet lupins', 'Australia', 'Slow carbohydrate and fibre'), ('Kelp', tbc('Origin'), 'Iodine and trace minerals'),
-               ('Yucca schidigera', tbc('Origin'), 'Gut and stool support'), ('Vitamin & mineral premix', tbc('Origin'), 'Makes up most of the 2.8% non-Australian share')]
+               ('Kangaroo', 'Australia · wild', 'Novel protein for cats that react to chicken'),
+               ('Sweet lupins', 'Australia', 'Slow carbohydrate and fibre'),
+               ]
     rows = ''.join(f'<tr><td><strong>{a}</strong></td><td>{b}</td><td class="muted">{c}</td></tr>' for a, b, c in sources)
     body = page_head('Ingredients', ['Nothing', 'to hide'], '97.2% Australian ingredients. Human-grade meat from approved regional facilities. Here is every formula, ingredient by ingredient.') + f'''
-{plain_section(f'<div class="split split-narrow"><div class="stack-l"><h2 class="d d-md">Every formula</h2>{pic("ingredients", "Flat-lay: turkey, lamb, wild tuna, lupins, kelp", "ratio-11")}</div><div>{blocks}</div></div>', '')}
+{plain_section(f'<div class="split split-narrow"><div class="stack-l"><h2 class="d d-md">Every formula</h2>{pic("range", "", "ratio-11")}</div><div>{blocks}</div></div>', '')}
 {plain_section(f'<h2 class="h2" style="margin-bottom:20px">Where it comes from</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ingredient</th><th>Source</th><th>Why it\'s there</th></tr></thead><tbody>{rows}</tbody></table></div><p class="small muted mt-s">{tbc("Kris: confirm origins, the more specific (state, farm), the stronger")}</p>', 'alt')}
 {plain_section(f'''<div class="row between" style="margin-bottom:24px;align-items:flex-end"><div class="stack"><p class="mono steel">Ingredient guide</p><h2 class="d d-md">Why each one is in the bag</h2></div><p class="muted" style="max-width:30em">Every ingredient and nutrient in the range, explained. Tap one to read what it does and why Bill chose it.</p></div>
 <div class="row" style="margin-bottom:20px;align-items:center"><label class="sr" for="iq">Search ingredients and nutrients</label><input class="input" id="iq" type="search" placeholder="Search: kelp, taurine, omega-3, zinc…" style="max-width:420px" data-lib-search="#igrid"></div>
@@ -842,8 +842,8 @@ def delivery():
 <div class="g2">
 <div class="stack-l"><h2 class="d d-md">Delivery</h2>
 <div class="tbl-wrap"><table class="tbl stk" style="min-width:0"><thead><tr><th>Where</th><th>Cost</th><th>Typical time</th></tr></thead><tbody>
-<tr><td><strong>Metro</strong> (capital cities)</td><td data-l="Cost">Free over ${FREE_SHIP} · otherwise {tbc("$[flat rate]")}</td><td data-l="Typical time">2–4 business days</td></tr>
-<tr><td><strong>Regional</strong></td><td data-l="Cost">{tbc("Surcharge by zone")} · shown before you pay</td><td data-l="Typical time">5–7 business days</td></tr>
+<tr><td><strong>Metro</strong> (capital cities)</td><td data-l="Cost">Free over ${FREE_SHIP} · otherwise calculated at checkout</td><td data-l="Typical time">2–4 business days</td></tr>
+<tr><td><strong>Regional</strong></td><td data-l="Cost">Calculated from your postcode · shown before you pay</td><td data-l="Typical time">5–7 business days</td></tr>
 <tr><td><strong>Subscriptions</strong></td><td data-l="Cost">Free metro delivery on every order</td><td data-l="Typical time">Timed to your dog</td></tr></tbody></table></div>
 <p class="muted small">Orders leave within 24 hours by Australia Post or courier. PO Boxes are fine. Australia only.</p></div>
 <div class="ship-box" data-postcode style="align-self:start"><label class="lbl" for="pc2">Check your postcode</label><div class="field"><input id="pc2" inputmode="numeric" maxlength="4" placeholder="e.g. 4000"><button class="btn btn-ink" type="button" style="min-height:48px">Check</button></div><p class="small" data-postcode-out>We'll tell you if you're metro or regional.</p><p class="small muted">Preview logic, the real zones are set in Shopify.</p></div>
@@ -867,7 +867,7 @@ def faq():
                             ('Who makes it?', f'It is made in Australia under HACCP and GMP. {tbc("Manufacturer details Kris is happy to show")}')]),
               ('Feeding', [('How much do I feed?', 'Start from the bag table, or use the feeding guide. Most owners feed less by weight than their last food.'),
                            ('How do I switch over?', 'Over about 10 days: 25%, then half, then 75%, then all Performadog.'),
-                           ('Can I add raw meat or bones?', f'Many of our handlers do. {tbc("Bill: one line of guidance")}')]),
+                           ('Can I add raw meat or bones?', 'Many of our handlers do. If you are unsure how to balance it, get in touch and we will talk it through.')]),
               ('Ordering &amp; delivery', [('How much is delivery?', f'Metro orders over ${FREE_SHIP} ship free. Regional freight is shown before you pay.'),
                                          ('How fast is it?', 'Dispatched within 24 hours. Metro usually 2–4 business days, regional 5–7.'),
                                          ('How do subscriptions work?', 'Pick the food and how often. We send it before you run out. Skip, pause or cancel online.'),
@@ -977,7 +977,7 @@ def ing_circles(p):
 def load_library():
     if not os.path.exists(LIB_JSON):
         return []
-    return json.load(open(LIB_JSON))
+    return [a for a in json.load(open(LIB_JSON)) if a['slug'] != 'blog-example-1']
 
 
 def lib_card(a, big=False):
@@ -1029,7 +1029,7 @@ def related_products(a):
 
 def article(a, lib):
     import re as _re
-    body_html = _re.sub(r'\*\*', '', MD.render(_re.sub(r'\*\*(\s*[?.,!:;]\s*)\*\*', r'\1', a.get('body', ''))))
+    body_html = _re.sub(r'<(/?)h1', r'<\1h2', _re.sub(r'\*\*', '', MD.render(_re.sub(r'\*\*(\s*[?.,!:;]\s*)\*\*', r'\1', a.get('body', '')))))
     hero = f'<div class="shot ratio-169" style="margin-top:32px"><img src="{a["img"]}" alt="" ></div>' if a.get('img') else ''
     extra = ''.join(f'<figure style="margin:32px 0"><div class="shot ratio-43"><img src="{s}" alt="" loading="lazy"></div></figure>' for s in a.get('more_imgs', [])[:3])
     yt = ''.join(f'<div class="vembed"><iframe src="https://www.youtube-nocookie.com/embed/{E(y)}" title="Video" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>' for y in a.get('yt', [])[:2])
