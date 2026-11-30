@@ -402,7 +402,46 @@ def _score_cell(v, label):
     return f'<td class="bs {lvl}"><span class="bs-bar"><i style="width:{min(v, 2) / 2 * 100:.0f}%"></i></span><span class="bs-w">{word}</span><span class="sr"> at {label}</span></td>'
 
 
+def blood_full():
+    def word(v):
+        return "Optimal" if v >= 2 else ("Adequate" if v >= 1 else "Below ideal")
+
+    def pill(v, cap):
+        cls = "pl-opt" if v >= 2 else ("pl-ok" if v >= 1 else "pl-low")
+        return f'<div class="ba-c"><span class="ba-cap">{cap}</span><span class="pill {cls}">{word(v)}{" ✓" if v >= 2 else ""}</span></div>'
+    n_before = sum(1 for r in BLOOD if r[2] >= 2)
+    n_1 = sum(1 for r in BLOOD if r[3] >= 2)
+    n_3 = sum(1 for r in BLOOD if r[4] >= 2)
+    rows = ''.join(f'''<div class="ba-row"><div class="ba-l"><p class="ba-n">{BLOOD_PLAIN[n][0]}</p><p class="ba-s">{BLOOD_PLAIN[n][1]}</p></div>{pill(a, "Before")}{pill(b, "1 year")}{pill(c, "3 years")}</div>''' for n, w, a, b, c in BLOOD)
+    return f'''<div class="ba-head"><div class="ba-big"><p class="mono muted">Before</p><p class="ba-num muted">{n_before}<small>/{len(BLOOD)}</small></p><p class="small muted">optimal on other kibble</p></div>
+<span class="ba-arrow big" aria-hidden="true">→</span>
+<div class="ba-big"><p class="mono">After 1 year</p><p class="ba-num grad">{n_1}<small>/{len(BLOOD)}</small></p><p class="small">optimal on Performadog</p></div>
+<span class="ba-arrow big" aria-hidden="true">→</span>
+<div class="ba-big"><p class="mono">After 3 years</p><p class="ba-num grad">{n_3}<small>/{len(BLOOD)}</small></p><p class="small">optimal on Performadog</p></div></div>
+<div class="ba"><div class="ba-row ba-th"><span></span><span>Before<small>Age 3 months, fed other dry kibble</small></span><span>After 1 year<small>Fed Performadog</small></span><span>After 3 years<small>Fed Performadog</small></span></div>{rows}</div>
+<p class="small muted" style="margin-top:14px">One working-line German Shepherd, blood tested by his vet at {BLOOD_DOG["clinic"]}. Scored from his lab reports: below ideal, adequate or optimal. Individual results vary.</p>'''
+
+
 TESTS_HTML = '''<ol class="tests"><li><b>Test 1 · age 3 months</b><span>Eating another brand of dry kibble</span></li><li class="sw"><b>Switched to Performadog</b><span>Turkey Grain Free, and stayed on it</span></li><li><b>Test 2 · age 1 year</b><span>After 9 months eating Performadog</span></li><li><b>Test 3 · age 3 years</b><span>After nearly 3 years eating Performadog</span></li></ol>'''
+
+
+def blood_section(theme='alt', cta=True):
+    link = '<a class="btn btn-ember" href="case-study.html" style="align-self:flex-start">Read the full case study</a>' if cta else ''
+    return f'''<section class="sec {theme} blood-sec" id="blood"><div class="wrap pad stack-l"><div class="stack" style="gap:12px"><p class="mono steel">Vet blood tests</p>
+<h2 class="d d-md">Before and after Performadog, <span class="grad">in the bloodwork</span></h2>
+<p class="muted lead measure">A working-line German Shepherd, blood tested by his vet while eating another dry kibble, then again after 1 year and 3 years fed Performadog.</p></div>
+<div>{blood_full()}</div>{link}</div></section>'''
+
+
+def blood_band():
+    n = len(BLOOD)
+    n3 = sum(1 for r in BLOOD if r[4] >= 2)
+    n0 = sum(1 for r in BLOOD if r[2] >= 2)
+    return f'''<section class="sec blood-band"><div class="wrap pad"><a class="bb" href="case-study.html">
+<div class="bb-n"><span class="bb-a">{n0}/{n}</span><span class="bb-ar" aria-hidden="true">→</span><span class="bb-b grad">{n3}/{n}</span></div>
+<div class="bb-t"><p class="mono steel">Proven in vet blood tests</p><h2 class="h2">Blood markers optimal before Performadog: {n0} of {n}. After: {n3} of {n}.</h2>
+<p class="muted">Same dog, same vet, tested before and after switching to Performadog.</p></div>
+<span class="btn btn-ember">See the blood results</span></a></div></section>'''
 
 
 def lab_sheet():
@@ -465,10 +504,7 @@ def home():
 <a class="link" href="story.html">Read Kris's story →</a></div></div>
 <div class="mt">{timeline()}</div>""", theme='alt')}
 
-{rail_section(3, 'Evidence', f"""<div class="split"><div class="stack-l"><h2 class="d d-md">Don't take our word for it. Take the lab's.</h2>
-<p class="muted lead">A working-line German Shepherd, blood tested by his vet before and after switching to Performadog. Every marker group went to optimal, and stayed there.</p>
-<a class="btn btn-ember" href="case-study.html" style="align-self:flex-start">Read the full report</a></div>
-{lab_sheet()}</div>""", theme='tone')}
+{blood_section('tone')}
 {featured_review(t['jones-walker'], 'right', 'alt')}
 
 <section class="sec" style="border-top:1px solid var(--hair)"><div class="wrap"><div class="rail pad"><span class="node" style="top:80px"></span>
@@ -501,7 +537,7 @@ def shop():
 <button class="chip" data-filter="supplement" aria-pressed="false">Supplements</button><button class="chip" data-filter="cat" aria-pressed="false" id="cats">Cats (iPurr)</button></div>
 <div class="g3" id="grid">{dog}</div>
 <figure class="mt-l">{pic('range', '', 'ratio-169')}<figcaption class="mono muted mt-s">The full Performadog and iPurr range</figcaption></figure>
-''') + compare_block() + cta_band()
+''') + compare_block() + blood_band() + cta_band()
     return page('shop.html', 'Shop | Performadog', 'Performadog dog food, Purple Boost and iPurr cat food.', body, 'shop.html')
 
 
@@ -586,6 +622,7 @@ def product(p):
 {sub_block}
 <div class="stack" style="gap:8px"><button class="btn btn-ember btn-block" type="button" data-atc data-id="{p["slug"]}" data-name="{E(p["name"])}" data-img="assets/img/product/{p["img"]}">{CART_SVG}<span data-atc-label>Add to cart · subscribe</span></button>{perday}
 <p class="small muted center">Secure checkout · free metro delivery over ${FREE_SHIP}</p>
+{'<a class="bmini" href="#blood"><b><span>0/8</span> → <span class="grad">8/8</span></b><span>Vet blood markers optimal, before and after Performadog. <u>See the results</u></span></a>' if p["kind"] == "dog" else ""}
 <p class="advice">Not sure which food or size? Call Tonia on <b>{PHONE}</b> and we will help you choose.</p></div>
 <ul class="pdp-trust pdp-trust-m"><li>{I_SHIELD}<span><b>Not eaten? Money back</b>on your first bag</span></li><li>{I_TRUCK}<span><b>Free metro delivery</b>on orders over ${FREE_SHIP}</span></li><li>{I_STAR}<span><b>Australian made</b>and family owned</span></li></ul>
 <div class="ship-box" data-postcode><label class="lbl" for="pc">Delivery to your postcode</label>
@@ -608,6 +645,7 @@ def product(p):
 <dialog class="ingd" data-ingd aria-labelledby="ingd-t"><div class="ingd-in"><button class="ingd-x" type="button" data-ingd-close aria-label="Close">✕</button>
 <div class="ingd-c" data-ingd-c></div><h3 class="h3" id="ingd-t" data-ingd-t></h3><p class="ingd-p" data-ingd-p></p>
 <div class="ingd-links"><a class="btn btn-ember" data-ingd-a href="#">Read more about it</a><a class="btn btn-line" href="ingredients.html">See every ingredient</a></div></div></dialog>
+{blood_section("") if p["kind"] == "dog" else ""}
 {kern_snip(p) if p["kind"] != "cat" else ""}
 <section class="sec alt kris-band"><div class="wrap pad"><div class="kris-grid">
 <div class="kris-img"><img src="{IMG['range']['src']}" alt="{IMG['range']['alt']}" loading="lazy"></div>
@@ -668,6 +706,7 @@ def story():
 <p class="muted">Kris and Tonia run Von Forell from Pheasant Creek, 45 km north of Melbourne. Von Forell litters are raised on Performadog. Kris also co-founded Detector Dogs Australia, whose teams work venues like the MCG and Port of Melbourne.</p><a class="link" href="https://www.vonforell.com/">Visit Von Forell →</a></article>
 </div>
 </div></section>
+{blood_band()}
 {cta_band("Feed your dog the way Kris feeds his.")}'''
     return page('story.html', 'Our story | Performadog', 'Kris Kotsopoulos, 45 years of working dogs, and the food he built for his own kennel.', body, 'story.html')
 
@@ -685,9 +724,7 @@ def science():
 {rail_section(2, 'Gut health', f"""<div class="split"><div class="stack"><h2 class="d d-md">The gut does the work</h2>
 <p class="muted">Kelp, yeast extract and Yucca schidigera are in every formula for intestinal health. Purple Boost adds a nine-strain probiotic (134M CFU per gram), a prebiotic yeast fraction and purple carrot: 13 kg of carrots in every kilo of powder.</p>
 <a class="link" href="purple-boost.html">About Purple Boost →</a></div></div>""", theme='')}
-{rail_section(3, 'Evidence', f"""<div class="split"><div class="stack-l"><h2 class="d d-md">Before and after Performadog, in the bloodwork</h2>
-<p class="muted">A working-line German Shepherd, tested by his vet before and after switching to Performadog Grain Free. Every marker group went to optimal.</p>
-<a class="btn btn-ember" href="case-study.html" style="align-self:flex-start">Read the case study</a></div>{lab_sheet()}</div>""")}
+{blood_section('alt')}
 <section class="sec" id="bill"><div class="wrap pad"><div class="row between" style="margin-bottom:28px"><div class="stack"><p class="mono steel">Ask Bill</p><h2 class="h2">{len(VIDEOS)} questions, answered on camera</h2></div><p class="muted" style="max-width:26em">Bill's Q&amp;A library from the current site, carried across: sourcing, manufacturing, raw vs dry, the microbiome and more.</p></div>
 <div class="g4">{''.join(video_card(v) for v in VIDEOS[:8])}</div>
 <a class="btn btn-line mt" href="library.html#videos">All {len(VIDEOS)} answers →</a></div></section>
@@ -697,21 +734,7 @@ def science():
 
 def case_study():
     n_opt = sum(1 for r in BLOOD if r[4] >= 2)
-    def word(v):
-        return "Optimal" if v >= 2 else ("Adequate" if v >= 1 else "Below ideal")
-
-    def note(b, c):
-        if b >= 2 and c >= 2:
-            return "After 9 months and ~3 years"
-        return f"{word(b)} at 9 months, optimal by ~3 years"
-    n_before = sum(1 for r in BLOOD if r[2] >= 2)
-    rows = ''.join(f'''<div class="ba-row"><div class="ba-l"><p class="ba-n">{BLOOD_PLAIN[n][0]}</p><p class="ba-s">{BLOOD_PLAIN[n][1]}</p></div>
-<div class="ba-c"><span class="pill {"pl-low" if a < 1 else "pl-ok"}">{word(a)}</span></div><span class="ba-arrow" aria-hidden="true">→</span>
-<div class="ba-c"><span class="pill pl-opt">{word(c)}{" ✓" if c >= 2 else ""}</span><span class="ba-note">{note(b, c)}</span></div></div>''' for n, w, a, b, c in BLOOD)
-    bars = f'''<div class="ba-head"><div class="ba-big"><p class="mono muted">Before · other dry kibble</p><p class="ba-num muted">{n_before}<small>/{len(BLOOD)}</small></p><p class="small muted">optimal, age 3 months</p></div>
-<span class="ba-arrow big" aria-hidden="true">→</span>
-<div class="ba-big on"><p class="mono">After · eating Performadog</p><p class="ba-num grad">{n_opt}<small>/{len(BLOOD)}</small></p><p class="small">optimal, after ~3 years on it</p></div></div>
-<div class="ba"><div class="ba-row ba-th"><span></span><span>Before<small>Age 3 months, fed other dry kibble</small></span><span></span><span>After<small>Fed Performadog Turkey Grain Free</small></span></div>{rows}</div>'''
+    bars = blood_full()
     d = BLOOD_DOG
     body = f'''<section class="sec alt"><div class="wrap" style="padding-top:56px;padding-bottom:40px">
 <p class="mono steel" style="margin-bottom:20px">The science / Case study 01</p>
@@ -723,7 +746,6 @@ def case_study():
 <div class="wrap pad"><div class="stack" style="margin-bottom:22px"><h2 class="h2">How it was tested</h2>{TESTS_HTML}</div><div class="row between" style="margin-bottom:18px;align-items:flex-end"><h2 class="h2">The results</h2>
 </div>
 {bars}
-<p class="small muted mt">Scored from his vet lab reports: below ideal, adequate or optimal.</p>
 </div></section>
 <section class="sec"><div class="wrap pad stack-l">
 <div class="split"><div class="stack"><p class="mono steel">In Josh's words</p><h2 class="h2">The results, in short</h2>
@@ -765,6 +787,7 @@ def ingredients():
 <div class="chips" data-filter-group data-target="#igrid" style="margin-bottom:28px"><button class="chip" data-filter="all" aria-pressed="true">All ({sum(1 for a in LIB if a["kind"] in REF_KINDS)})</button><button class="chip" data-filter="ingredient" aria-pressed="false">Ingredients ({sum(1 for a in LIB if a["kind"] == "ingredient")})</button><button class="chip" data-filter="nutrient" aria-pressed="false">Nutrients ({sum(1 for a in LIB if a["kind"] == "nutrient")})</button></div>
 <div class="lgrid" id="igrid">{"".join(lib_card(a) for a in LIB if a["kind"] in REF_KINDS)}</div>''', 'alt', sid='all') if LIB else ''}
 {plain_section('<div class="g3"><div class="stack"><p class="mono steel">Never in it</p><h3 class="h3">No chicken in the dog range</h3><p class="muted">Turkey Grain Free uses poultry oil; the other formulas have no poultry at all.</p></div><div class="stack"><p class="mono steel">Never in it</p><h3 class="h3">No gluten, GMOs or dairy</h3><p class="muted">As printed on the bag.</p></div><div class="stack"><p class="mono steel">Never in it</p><h3 class="h3">No artificial preservatives</h3><p class="muted">Vitamin E and rosemary oil keep it fresh in a six-layer bag.</p></div></div>', '')}
+{blood_band()}
 {cta_band()}'''
     return page('ingredients.html', 'Ingredients | Performadog', 'Every Performadog ingredient, formula by formula.', body)
 
@@ -796,6 +819,7 @@ def feeding():
     body = page_head('Feeding guide', ['Your dog\'s', 'plan'], 'Four questions. We\'ll tell you which food, how much a day, how long a bag lasts and what it costs, worked out from the table printed on the bag.') + f'''
 {calc_block()}
 {plain_section(f'<div class="g2"><div class="stack"><h2 class="h2">The bag table</h2><div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Dog weight</th><th>Per day (adult)</th></tr></thead><tbody>{rows}</tbody></table></div></div><div class="stack"><h2 class="h2">Switching over: 10 days</h2><ol class="muted" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px"><li><strong style="color:var(--ink)">Days 1–3:</strong> about 25% Performadog, 75% old food.</li><li><strong style="color:var(--ink)">Days 4–6:</strong> half and half.</li><li><strong style="color:var(--ink)">Days 7–9:</strong> about 75% Performadog.</li><li><strong style="color:var(--ink)">Day 10:</strong> all Performadog. Split into two meals.</li></ol><p class="small muted">Sensitive gut? Take it slower and add Purple Boost from day one.</p></div></div>', 'alt')}
+{blood_band()}
 {cta_band("Feed it to your dog.")}'''
     return page('feeding-guide.html', 'Feeding guide | Performadog', 'Work out which Performadog food your dog needs, how much a day, and what it costs.', body, 'feeding-guide.html')
 
@@ -825,6 +849,7 @@ def reviews():
 <label class="lbl" for="sp">Photo or video</label><input class="input" id="sp" type="file" accept="image/*,video/*" style="padding-top:10px">
 <label class="small" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" style="margin-top:5px"> You can publish my words and photo on the Performadog website.</label>
 <button class="btn btn-ember" type="submit">Send my story</button><p class="small muted" data-form-out></p></form></div></div></section>
+{blood_band()}
 {cta_band()}'''
     return page('reviews.html', 'Reviews | Performadog', 'What handlers, breeders and owners say about Performadog.', body, 'reviews.html')
 
@@ -888,7 +913,7 @@ def faq():
     for g, items in groups:
         acc = ''.join(f'<details class="acc"><summary>{q}</summary><div class="body"><p>{a}</p></div></details>' for q, a in items)
         inner += f'<div class="split split-narrow" style="margin-bottom:56px"><h2 class="h2">{g}</h2><div>{acc}</div></div>'
-    body = page_head('FAQ', ['Questions'], 'The ones we get asked most. Anything else, call us on ' + PHONE + ' or email service@performadog.com.au.') + plain_section(inner, '') + cta_band()
+    body = page_head('FAQ', ['Questions'], 'The ones we get asked most. Anything else, call us on ' + PHONE + ' or email service@performadog.com.au.') + plain_section(inner, '') + blood_band() + cta_band()
     return page('faq.html', 'FAQ | Performadog', 'Common questions about Performadog food, feeding and delivery.', body)
 
 
