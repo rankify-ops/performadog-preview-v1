@@ -541,6 +541,7 @@ def product(p):
         rows = ''.join(f'<div class="kv-i kv-feed"><span>{w}</span><b>{g}</b><small>a day</small></div>' for w, g in BAG_TABLE)
         feeding = f'''<div class="stack"><div class="ic-head"><h2 class="h3">How much to feed</h2><p class="small muted">From the table printed on the bag. Split it into two meals. Add about 15% on heavy work days; ease off for a lighter dog.</p></div>
 <div class="kv kv-5">{rows}</div>
+<p class="small muted"><b>Tip from the kennel:</b> dogs love it dry, and many enjoy it even more soaked in warm water. Introduce it gradually over ten days.</p>
 <a class="link" href="feeding-guide.html">Work it out for your dog →</a></div>'''
     elif p['slug'] == 'purple-boost':
         feeding = '<div class="stack"><h2 class="h3">How to use it</h2><p class="muted">One 3 g scoop per 20 kg of dog, once a day, sprinkled over the food. Cats: a pinch. Start with half for the first few days when changing food.</p></div>'
@@ -584,7 +585,8 @@ def product(p):
 <div class="stack" style="gap:10px"><p class="lbl">Size</p><div class="sizes">{sizes}</div><p class="small muted"><span data-per>{money(round(default[2] / default[1], 2))}/kg</span> on this size</p></div>
 {sub_block}
 <div class="stack" style="gap:8px"><button class="btn btn-ember btn-block" type="button" data-atc data-id="{p["slug"]}" data-name="{E(p["name"])}" data-img="assets/img/product/{p["img"]}">{CART_SVG}<span data-atc-label>Add to cart · subscribe</span></button>{perday}
-<p class="small muted center">Secure checkout · free metro delivery over ${FREE_SHIP}</p></div>
+<p class="small muted center">Secure checkout · free metro delivery over ${FREE_SHIP}</p>
+<p class="advice">Not sure which food or size? Call Tonia on <b>{PHONE}</b> and we will help you choose.</p></div>
 <ul class="pdp-trust pdp-trust-m"><li>{I_SHIELD}<span><b>Not eaten? Money back</b>on your first bag</span></li><li>{I_TRUCK}<span><b>Free metro delivery</b>on orders over ${FREE_SHIP}</span></li><li>{I_STAR}<span><b>Australian made</b>and family owned</span></li></ul>
 <div class="ship-box" data-postcode><label class="lbl" for="pc">Delivery to your postcode</label>
 <div class="field"><input id="pc" inputmode="numeric" maxlength="4" placeholder="e.g. 3757"><button class="btn btn-ink" type="button" style="min-height:48px">Check</button></div>
@@ -593,6 +595,7 @@ def product(p):
 </div></div></div></section>
 <div class="sticky-atc" data-sticky-atc hidden><div class="wrap"><img src="assets/img/product/{p["img"]}" alt=""><div class="sa-txt"><b>{E(p["name"])}</b><span data-sa-price>{money(default[2])} · {default[0]}</span></div><button class="btn btn-ember" type="button" data-sa-add>Add to cart</button></div></div>
 <section class="sec pdp-info"><div class="wrap pad stack-l">
+{('<ul class="freefrom">' + ''.join(f"<li>{x}</li>" for x in (["Grain free", "No gluten"] if "Grain Free" in p["full"] else []) + ["No dairy or soy", "No fillers", "GMO free", "No artificial colours, flavours or preservatives"]) + '</ul>') if p["kind"] != "supplement" else ""}
 {f'<div class="stack"><p class="mono steel">At a glance</p><div class="hls">{big_spec}</div></div>' if big_spec else ''}
 {f'<div class="info-card">{ings}</div>' if ings else ''}
 <div class="info-2">
@@ -866,10 +869,19 @@ def faq():
                             ('Is there chicken in it?', 'The dog range has no chicken. Turkey Grain Free contains poultry oil. iPurr Kangaroo was made for cats that react to chicken.'),
                             ('Who makes it?', f'It is made in Australia under HACCP and GMP. {tbc("Manufacturer details Kris is happy to show")}')]),
               ('Feeding', [('How much do I feed?', 'Start from the bag table, or use the feeding guide. Most owners feed less by weight than their last food.'),
-                           ('How do I switch over?', 'Over about 10 days: 25%, then half, then 75%, then all Performadog.'),
+                           ('How do I switch over?', 'Gradually, over ten days. Add about 10% more Performadog each day until the bowl is all Performadog.'),
+                           ('How many times a day should I feed?', 'We recommend splitting the daily amount into a morning and an evening feed. Pregnant or nursing dogs may need more than that.'),
+                           ('Can I feed it wet?', 'Yes. Dogs love it dry, and many also enjoy it soaked in warm water. In our kennel we soak it in warm water with a scoop of Purple Boost.'),
+                           ('My dog is overweight or underweight. What do I do?', 'The bag amounts are a guide. Let your dog\'s condition lead: feed a little less or a little more until they sit at an ideal weight, and adjust for workload and climate.'),
+                           ('Can I rotate between foods?', 'Yes. Many owners rotate between Turkey Grain Free and Ocean Fish, bag to bag. How quickly you switch depends on how sensitive your dog\'s stomach is.'),
+                           ('How should I store it?', 'Keep it in the bag it arrives in, resealed, in a cool dry place out of the sun. The bag has six layers that keep oxygen out, which keeps the food fresh.'),
+                           ('Why does the colour vary between bags?', 'We use real meat and vegetables and no artificial colours or dyes, so the colour shifts with the ingredients and the season. It is normal.'),
                            ('Can I add raw meat or bones?', 'Many of our handlers do. If you are unsure how to balance it, get in touch and we will talk it through.')]),
               ('Ordering &amp; delivery', [('How much is delivery?', f'Metro orders over ${FREE_SHIP} ship free. Regional freight is shown before you pay.'),
                                          ('How fast is it?', 'Dispatched within 24 hours. Metro usually 2–4 business days, regional 5–7.'),
+                                         ('How do I track my order?', 'You get an email with a tracking number as soon as your order is in the delivery system, and updates by email or SMS before it arrives.'),
+                                         ('What if I am not home?', 'Nominate a safe place to leave it when you order. Otherwise the driver leaves a card and you collect it from your local Post Office.'),
+                                         ('Do you deliver to PO Boxes or overseas?', 'No. Bags are too heavy for PO Boxes, and we only ship to Australian street addresses.'),
                                          ('How do subscriptions work?', 'Pick the food and how often. We send it before you run out. Skip, pause or cancel online.'),
                                          ('What if my dog won\'t eat it?', 'Send your first bag back with less than a third used and we\'ll refund you. Return postage is on you.')])]
     inner = ''

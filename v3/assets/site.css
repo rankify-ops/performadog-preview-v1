@@ -968,3 +968,8 @@ h2.d-md{max-width:22ch;text-wrap:balance}
 .tests li.sw{background:linear-gradient(90deg,#d9302b,#ee7a1f);color:#fff;border:0}
 .tests li.sw span{color:rgba(255,255,255,.9)}
 @media (max-width:640px){.ba-head{flex-wrap:nowrap;align-items:flex-start;gap:10px}.ba-head .ba-big{flex:1;min-width:0}.ba-head .mono{font-size:10.5px;letter-spacing:.06em}.ba-num{font-size:60px}.ba-arrow.big{font-size:30px;margin-top:34px}}
+.advice{margin-top:4px;padding:12px 14px;border-radius:12px;background:var(--sand);font-size:14px;text-align:center;color:var(--muted)}
+.advice b{color:var(--ink);white-space:nowrap}
+.freefrom{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.freefrom li{padding:8px 14px 8px 32px;border-radius:999px;background:var(--surface);border:1px solid var(--hair);font-size:14px;font-weight:600;position:relative}
+.freefrom li::before{content:"";position:absolute;left:13px;top:50%;width:10px;height:6px;margin-top:-5px;border-left:2px solid var(--ember);border-bottom:2px solid var(--ember);transform:rotate(-45deg)}
