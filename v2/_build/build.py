@@ -494,6 +494,7 @@ def home():
 {rail_section(1, 'Shop the formula', f"""<div class="row between" style="margin-bottom:40px"><h2 class="d d-md">Four products. One job each.</h2>
 <p class="muted" style="max-width:28em">Formulated with Bill Wiadrowski, animal nutritionist since 1986. 97.2% Australian ingredients. Real meat first. Price per day is worked out from the feeding table printed on the bag. Bigger bags work out cheaper.</p></div>
 <div class="feeds">{feeds}</div>""", theme='', sid='formula')}
+{blood_section('tone')}
 {igp_band()}
 {featured_review(t['kern'])}
 {needs_block()}
@@ -504,7 +505,6 @@ def home():
 <a class="link" href="story.html">Read Kris's story →</a></div></div>
 <div class="mt">{timeline()}</div>""", theme='alt')}
 
-{blood_section('tone')}
 {featured_review(t['jones-walker'], 'right', 'alt')}
 
 <section class="sec" style="border-top:1px solid var(--hair)"><div class="wrap"><div class="rail pad"><span class="node" style="top:80px"></span>
