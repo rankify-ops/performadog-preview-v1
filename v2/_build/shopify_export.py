@@ -226,7 +226,7 @@ LAYOUT = '''<!doctype html>
 </main>
 {% section 'pd-footer' %}
 <script>
-window.PD = { slugs: SLUGS_JSON, products: {
+window.PD = { bundle: true, slugs: SLUGS_JSON, products: {
 {%- assign pd_handles = 'HANDLES' | split: ',' -%}
 {%- for h in pd_handles -%}{%- assign p = all_products[h] -%}
 {{ h | json }}: { title: {{ p.title | json }}, variants: [{%- for v in p.variants -%}{ id: {{ v.id }}, title: {{ v.title | json }}, price: {{ v.price }}, available: {{ v.available }} }{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}], plans: [{%- for g in p.selling_plan_groups -%}{%- for sp in g.selling_plans -%}{ id: {{ sp.id }}, name: {{ sp.name | json }} },{%- endfor -%}{%- endfor -%}] }{%- unless forloop.last -%},{%- endunless -%}

@@ -41,7 +41,15 @@
     fill.style.width = Math.min(100, sub / FREE * 100) + '%';
     msg.innerHTML = sub === 0 ? 'Free metro delivery on orders over <b>$' + FREE + '</b>.' : (left > 0 ? 'You\'re <b>' + money(left) + '</b> away from free metro delivery.' : '<b>Free metro delivery unlocked.</b>');
   }
-  function refresh() { return api('/cart.js').then(function (c) { cart = c; render(); }); }
+  var triedBundle = -1;
+  function bundleCode() {
+    var has = cart.items.filter(function (it) { return it.properties && it.properties.Bundle; }).length >= 2;
+    var on = (cart.discount_codes || []).some(function (d) { return String(d.code).toUpperCase() === 'BUNDLE' && d.applicable; });
+    if (!has || on || triedBundle === cart.item_count) return;
+    triedBundle = cart.item_count;
+    api('/cart/update.js', { discount: 'BUNDLE' }).then(function (c) { cart = c; render(); }).catch(function () {});
+  }
+  function refresh() { return api('/cart.js').then(function (c) { cart = c; render(); bundleCode(); }); }
   function productFor(id) {
     var slug = String(id).replace(/-(sub|bundle)$/, '').replace(/-1kg$/, '');
     return PD.products[PD.slugs[slug] || slug];
@@ -53,6 +61,7 @@
     for (i = 0; i < vs.length; i++) if (Math.round(parseFloat(item.price) * 100) === vs[i].price) return vs[i];
     return null;
   }
+  var queue = Promise.resolve();
   function add(item) {
     var p = productFor(item.id), v = p && variantFor(p, item);
     if (!v) { toast('Sorry, that size is not available right now.'); return; }
@@ -63,7 +72,7 @@
       line.selling_plan = plan.id;
     }
     if (/bundle$/.test(item.id)) line.properties = { Bundle: 'BUNDLE' };
-    api('/cart/add.js', { items: [line] }).then(refresh).then(open).catch(function (e) { toast(e.message); });
+    queue = queue.then(function () { return api('/cart/add.js', { items: [line] }); }).then(refresh).then(open).catch(function (e) { toast(e.message); });
   }
   window.pdCartAdd = add;
   // Live prices and stock from Shopify, so the page can never disagree with checkout

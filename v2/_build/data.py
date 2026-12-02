@@ -34,7 +34,7 @@ PRODUCTS = [
          analysis=[("Crude protein (min)", "32%"), ("Crude fat (min)", "22%"), ("Crude fibre (max)", "4%"),
                    ("Ash (typical)", "7.5%"), ("Calcium", "1.5%"), ("Phosphorus", "1.0%")],
          protein="32", fat="22", ing_key=2,
-         blurb="High protein and fat for dogs that train, track, work and compete. Turkey and lamb, no grains, no chicken.",
+         blurb="High protein and fat for dogs that train, track, work and compete. Turkey and lamb, no grains.",
          long="A concentrated, nutritionally dense diet for canine athletes, dogs with a high workload, and dogs recovering from illness or surgery. The bag puts it plainly: it's built for dogs under high levels of stress, breeding, competition, police and military work.",
          for_who=["Detection, protection and search dogs", "Dog sport and competition", "Breeding dogs", "Recovery after illness or surgery"],
          tags="dog working sport"),
